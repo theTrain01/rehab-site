@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  /* Цвета DeNAL из ТЗ */
+  --color-brand-500: #286B32; /* Основной зеленый */
+  --color-brand-900: #174B27; /* Темно-зеленый */
+  --color-brand-50:  #EAF1E9; /* Светло-зеленый */
+  --color-brand-milk: #F5F7F4; /* Молочный */
+  --color-graphite:  #252B26; /* Основной текст */
+
+  /* Шрифты */
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: var(--color-graphite);
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    animation: none;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-review {
+  animation: fadeInScale 0.4s ease-out forwards;
+}
+
+button,
+[role="button"],
+input[type="checkbox"],
+input[type="radio"],
+select,
+summary {
+  cursor: pointer;
+}
+
+/* Отключаем «пальчик» для заблокированных кнопок */
+button:disabled,
+[role="button"]:disabled {
+  cursor: not-allowed;
+}

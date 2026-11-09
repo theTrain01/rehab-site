@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EAF1E9"/>
+      <stop offset="100%" stop-color="#C8EBD7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <g opacity="0.35" transform="translate(400 280)">
+    <circle r="60" fill="none" stroke="#286B32" stroke-width="2"/>
+    <path d="M-25 0 L-5 -25 L15 5 L30 -10" stroke="#286B32" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="400" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="36" fill="#286B32" font-weight="600">DeNAL</text>
+  <text x="400" y="435" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#286B32" opacity="0.7">Фото центра появится здесь</text>
+</svg>
