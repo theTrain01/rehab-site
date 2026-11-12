@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getToken, getUser, logout } from "@/lib/admin-api";
 import {
   LayoutDashboard, Inbox, Briefcase, BookOpen, Users, Star, HelpCircle,
-  Settings, Globe, LogOut, Menu, X,
+  Settings, Globe, LogOut, Menu, X, Image as ImageIcon, FileText,
 } from "lucide-react";
 
 const navItems = [
@@ -19,6 +19,9 @@ const navItems = [
   { title: "FAQ", href: "/admin/faq", icon: HelpCircle },
   { title: "Настройки сайта", href: "/admin/site-settings", icon: Globe },
   { title: "Безопасность", href: "/admin/settings", icon: Settings },
+  { title: "Галерея", href: "/admin/gallery", icon: ImageIcon },
+  { title: "Документы", href: "/admin/documents", icon: FileText },
+  { title: "Страницы", href: "/admin/pages", icon: FileText },
 ];
 
 export function AdminLayoutClient({

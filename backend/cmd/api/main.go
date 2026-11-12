@@ -33,7 +33,11 @@ func main() {
 	e.Use(middleware.RequestID())
 	e.Use(middleware.Logger())
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-		AllowOrigins:     []string{"http://localhost:3000"},
+		AllowOrigins: []string{
+			"http://localhost:3000",
+			"http://127.0.0.1:3000",
+			"http://192.168.0.105:3000", // мобилка по локальной сети
+		},
 		AllowMethods:     []string{echo.GET, echo.POST, echo.PUT, echo.PATCH, echo.DELETE},
 		AllowCredentials: true,
 	}))
@@ -53,7 +57,9 @@ func main() {
 	reviewHandler := &handlers.ReviewHandler{DB: db}
 	faqHandler := &handlers.FaqHandler{DB: db}
 	settingsHandler := &handlers.SettingsHandler{DB: db}
-
+	galleryHandler := &handlers.GalleryHandler{DB: db}
+	documentHandler := &handlers.DocumentHandler{DB: db}
+	pageHandler := &handlers.PageHandler{DB: db}
 	// --- Публичные роуты ---
 	e.GET("/health", h.Check)
 	e.POST("/api/leads", leadHandler.Create)
@@ -68,6 +74,10 @@ func main() {
 	e.GET("/api/specialists/:slug", specialistHandler.GetBySlug)
 	e.GET("/api/faq", faqHandler.PublicList)
 	e.GET("/api/settings", settingsHandler.PublicGet)
+	e.GET("/api/gallery", galleryHandler.PublicList)
+	e.GET("/api/documents", documentHandler.PublicList)
+	e.GET("/api/pages/:slug", pageHandler.GetBySlug)
+	e.GET("/api/pages", pageHandler.PublicList)
 	// --- Защищённые роуты (только с токеном) ---
 	adminGroup := e.Group("/api/admin")
 	adminGroup.Use(handlers.AuthMiddleware(cfg))
@@ -120,6 +130,27 @@ func main() {
 	adminGroup.PUT("/settings", settingsHandler.Update)
 
 	adminGroup.PUT("/settings", settingsHandler.Update)
+
+	// Галерея: категории
+	adminGroup.GET("/gallery/categories", galleryHandler.CategoriesList)
+	adminGroup.POST("/gallery/categories", galleryHandler.CategoryCreate)
+	adminGroup.PUT("/gallery/categories/:id", galleryHandler.CategoryUpdate)
+	adminGroup.DELETE("/gallery/categories/:id", galleryHandler.CategoryDelete)
+
+	// Галерея: фото
+	adminGroup.GET("/gallery/items", galleryHandler.ItemsList)
+	adminGroup.POST("/gallery/items", galleryHandler.ItemCreate)
+	adminGroup.PUT("/gallery/items/:id", galleryHandler.ItemUpdate)
+	adminGroup.DELETE("/gallery/items/:id", galleryHandler.ItemDelete)
+
+	adminGroup.POST("/documents", documentHandler.Create)
+	adminGroup.PUT("/documents/:id", documentHandler.Update)
+	adminGroup.DELETE("/documents/:id", documentHandler.Delete)
+	adminGroup.GET("/pages", pageHandler.AdminList)
+	adminGroup.GET("/pages/:id", pageHandler.AdminGet)
+	adminGroup.POST("/pages", pageHandler.Create)
+	adminGroup.PUT("/pages/:id", pageHandler.Update)
+	adminGroup.DELETE("/pages/:id", pageHandler.Delete)
 
 	log.Printf("🚀 API listening on :%s", cfg.BackendPort)
 	if err := e.Start(":" + cfg.BackendPort); err != nil {

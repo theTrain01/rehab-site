@@ -22,9 +22,8 @@ func (h *UploadHandler) Upload(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Файл не найден"})
 	}
 
-	// Максимум 5 МБ
-	if file.Size > 5*1024*1024 {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Файл слишком большой (макс 5 МБ)"})
+	if file.Size > 20*1024*1024 {
+		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Файл слишком большой (макс 20 МБ)"})
 	}
 
 	// Разрешённые форматы
@@ -32,10 +31,11 @@ func (h *UploadHandler) Upload(c echo.Context) error {
 	allowed := map[string]bool{
 		".jpg": true, ".jpeg": true, ".png": true,
 		".webp": true, ".svg": true, ".gif": true,
+		".pdf": true, // для документов
 	}
 	if !allowed[ext] {
 		return c.JSON(http.StatusBadRequest, map[string]string{
-			"error": "Недопустимый формат. Разрешены: JPG, PNG, WebP, SVG, GIF",
+			"error": "Недопустимый формат. Разрешены: JPG, PNG, WebP, SVG, GIF, PDF",
 		})
 	}
 

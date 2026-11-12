@@ -1,12 +1,25 @@
-export default function PlaceholderPage() {
-  return (
-    <div className="container mx-auto px-4 py-20 text-center min-h-[50vh]">
-      <h1 className="text-4xl font-serif text-brand-900 mb-6">
-        Страница в разработке
-      </h1>
-      <p className="text-graphite">
-        Здесь скоро появится полная информация.
-      </p>
-    </div>
-  );
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { fetchPage } from "@/lib/api-pages";
+import { PageContent } from "@/components/pages/PageContent";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await fetchPage("consent");
+  if (!page) {
+    return { title: "Согласие на обработку персональных данных" };
+  }
+  return {
+    title: page.seo_title || page.title,
+    description:
+      page.seo_description || "Согласие на обработку персональных данных центра DeNAL",
+    alternates: {
+      canonical: "/consent",
+    },
+  };
+}
+
+export default async function ConsentPage() {
+  const page = await fetchPage("consent");
+  if (!page) notFound();
+  return <PageContent page={page} />;
 }

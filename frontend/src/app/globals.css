@@ -69,3 +69,19 @@ button:disabled,
 [role="button"]:disabled {
   cursor: not-allowed;
 }
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* iOS Safari: фикс зума при фокусе на инпутах */
+@supports (-webkit-touch-callout: none) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
