@@ -6,15 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
-  Plus,
-  Edit,
-  Trash2,
-  X,
-  Loader2,
-  Eye,
-  EyeOff,
-  Save,
-  AlertCircle,
+  Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, RefreshCw,
 } from "lucide-react";
 
 interface Service {
@@ -32,16 +24,9 @@ interface Service {
 }
 
 const emptyService: Omit<Service, "id"> = {
-  slug: "",
-  title: "",
-  h1: "",
-  short_desc: "",
-  content: "",
+  slug: "", title: "", h1: "", short_desc: "", content: "",
   image: "/images/service-placeholder.svg",
-  seo_title: "",
-  seo_description: "",
-  published: true,
-  sort_order: 0,
+  seo_title: "", seo_description: "", published: true, sort_order: 0,
 };
 
 export default function AdminServicesPage() {
@@ -58,16 +43,11 @@ export default function AdminServicesPage() {
     try {
       const data = await adminFetch<Service[]>("/api/admin/services");
       setServices(data || []);
-    } catch {
-      setServices([]);
-    } finally {
-      setLoading(false);
-    }
+    } catch { setServices([]); }
+    finally { setLoading(false); }
   };
 
-  useEffect(() => {
-    loadServices();
-  }, []);
+  useEffect(() => { loadServices(); }, []);
 
   const openCreate = () => {
     setFormData(emptyService);
@@ -78,53 +58,36 @@ export default function AdminServicesPage() {
 
   const openEdit = (service: Service) => {
     setFormData({
-      slug: service.slug,
-      title: service.title,
-      h1: service.h1,
-      short_desc: service.short_desc,
-      content: service.content,
-      image: service.image,
-      seo_title: service.seo_title,
+      slug: service.slug, title: service.title, h1: service.h1,
+      short_desc: service.short_desc, content: service.content,
+      image: service.image, seo_title: service.seo_title,
       seo_description: service.seo_description,
-      published: service.published,
-      sort_order: service.sort_order,
+      published: service.published, sort_order: service.sort_order,
     });
     setEditing(service);
     setIsCreating(false);
     setError("");
   };
 
-  const closeForm = () => {
-    setEditing(null);
-    setIsCreating(false);
-    setError("");
-  };
+  const closeForm = () => { setEditing(null); setIsCreating(false); setError(""); };
 
   const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setSaving(true);
-
+    e.preventDefault(); setError(""); setSaving(true);
     try {
       if (editing) {
         const updated = await adminFetch<Service>(`/api/admin/services/${editing.id}`, {
-          method: "PUT",
-          body: JSON.stringify(formData),
+          method: "PUT", body: JSON.stringify(formData),
         });
         setServices((prev) => prev.map((s) => (s.id === editing.id ? updated : s)));
       } else {
         const created = await adminFetch<Service>("/api/admin/services", {
-          method: "POST",
-          body: JSON.stringify(formData),
+          method: "POST", body: JSON.stringify(formData),
         });
         setServices((prev) => [...prev, created]);
       }
       closeForm();
-    } catch (err: any) {
-      setError(err.message || "Не удалось сохранить услугу");
-    } finally {
-      setSaving(false);
-    }
+    } catch (err: any) { setError(err.message || "Не удалось сохранить услугу"); }
+    finally { setSaving(false); }
   };
 
   const handleDelete = async (id: number) => {
@@ -133,11 +96,8 @@ export default function AdminServicesPage() {
     try {
       await adminFetch(`/api/admin/services/${id}`, { method: "DELETE" });
       setServices((prev) => prev.filter((s) => s.id !== id));
-    } catch {
-      alert("Не удалось удалить услугу");
-    } finally {
-      setDeletingId(null);
-    }
+    } catch { alert("Не удалось удалить услугу"); }
+    finally { setDeletingId(null); }
   };
 
   const slugify = (text: string) => {
@@ -148,34 +108,32 @@ export default function AdminServicesPage() {
       "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
       "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
     };
-  
-    return text
-      .toLowerCase()
-      .split("")
-      .map((char) => translit[char] ?? char)
-      .join("")
-      .replace(/[^a-z0-9\s-]/g, "") // только латиница, цифры, пробелы и дефисы
-      .replace(/\s+/g, "-")
-      .replace(/--+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .trim();
+    return text.toLowerCase().split("").map((c) => translit[c] ?? c).join("")
+      .replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/--+/g, "-")
+      .replace(/^-+|-+$/g, "").trim();
+  };
+
+  const regenerateSlug = () => {
+    if (!formData.title.trim()) {
+      setError("Сначала заполните название — slug генерируется из него");
+      return;
+    }
+    setError("");
+    setFormData({ ...formData, slug: slugify(formData.title) });
   };
 
   return (
     <div>
-      {/* Заголовок */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-serif text-brand-900 mb-2">Услуги</h1>
           <p className="text-graphite/70">Направления деятельности центра</p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus size={16} className="mr-2" />
-          Добавить услугу
+        <Button onClick={openCreate} title="Создать новую услугу">
+          <Plus size={16} className="mr-2" /> Добавить услугу
         </Button>
       </div>
 
-      {/* Список */}
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-gray-400 flex items-center justify-center gap-2">
@@ -203,9 +161,7 @@ export default function AdminServicesPage() {
                     <td className="px-6 py-4 text-sm text-gray-500 font-mono">/services/{service.slug}</td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
-                        service.published
-                          ? "bg-green-50 text-green-700"
-                          : "bg-gray-100 text-gray-500"
+                        service.published ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
                       }`}>
                         {service.published ? <Eye size={12} /> : <EyeOff size={12} />}
                         {service.published ? "Опубликовано" : "Черновик"}
@@ -216,7 +172,7 @@ export default function AdminServicesPage() {
                         <button
                           onClick={() => openEdit(service)}
                           className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg transition-colors"
-                          title="Редактировать"
+                          title="Редактировать услугу"
                         >
                           <Edit size={18} />
                         </button>
@@ -224,13 +180,9 @@ export default function AdminServicesPage() {
                           onClick={() => handleDelete(service.id)}
                           disabled={deletingId === service.id}
                           className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                          title="Удалить"
+                          title="Удалить услугу (безвозвратно)"
                         >
-                          {deletingId === service.id ? (
-                            <Loader2 className="animate-spin" size={18} />
-                          ) : (
-                            <Trash2 size={18} />
-                          )}
+                          {deletingId === service.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
                         </button>
                       </div>
                     </td>
@@ -242,7 +194,6 @@ export default function AdminServicesPage() {
         )}
       </div>
 
-      {/* Модалка формы */}
       {(editing || isCreating) && (
         <div
           className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto"
@@ -255,6 +206,7 @@ export default function AdminServicesPage() {
             <button
               onClick={closeForm}
               className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite"
+              title="Закрыть без сохранения"
             >
               <X size={20} />
             </button>
@@ -280,13 +232,32 @@ export default function AdminServicesPage() {
                     });
                   }}
                 />
-                <Input
-                  label="URL (slug) *"
-                  placeholder="fizicheskaya-reabilitaciya"
-                  required
-                  value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                />
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-sm font-medium text-graphite">URL (slug) *</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="fizicheskaya-reabilitaciya"
+                      value={formData.slug}
+                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                      className="flex-1 h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={regenerateSlug}
+                      className="h-12 px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-2 transition-colors text-sm font-medium whitespace-nowrap"
+                      title="Автоматически сгенерировать slug из названия (латиница)"
+                    >
+                      <RefreshCw size={16} />
+                      <span className="hidden sm:inline">Сгенерировать</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-400">
+                    Часть URL после <code>/services/</code>. Только латиница, цифры и дефисы.
+                  </p>
+                </div>
               </div>
 
               <Input
@@ -322,7 +293,6 @@ export default function AdminServicesPage() {
                 onChange={(url) => setFormData({ ...formData, image: url })}
               />
 
-              {/* SEO */}
               <div className="pt-4 border-t border-gray-100">
                 <h3 className="text-sm font-semibold text-graphite mb-3">SEO</h3>
                 <div className="space-y-4">
@@ -352,6 +322,7 @@ export default function AdminServicesPage() {
                     className="w-full h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     value={formData.sort_order}
                     onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
+                    title="Меньшее число — выше в списке на сайте"
                   />
                 </div>
                 <div className="flex items-end">
@@ -362,33 +333,22 @@ export default function AdminServicesPage() {
                       checked={formData.published}
                       onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
                     />
-                    <span className="text-sm font-medium text-graphite">
-                      Опубликовать на сайте
-                    </span>
+                    <span className="text-sm font-medium text-graphite">Опубликовать на сайте</span>
                   </label>
                 </div>
               </div>
 
               {error && (
                 <div className="flex items-center gap-2 text-red-500 text-sm bg-red-50 p-3 rounded-lg">
-                  <AlertCircle size={18} />
-                  <span>{error}</span>
+                  <AlertCircle size={18} /><span>{error}</span>
                 </div>
               )}
 
               <div className="flex gap-3 pt-4">
-                <Button type="submit" disabled={saving} size="lg">
-                  {saving ? (
-                    <>
-                      <Loader2 className="animate-spin mr-2" size={20} /> Сохранение...
-                    </>
-                  ) : (
-                    <>
-                      <Save size={18} className="mr-2" /> Сохранить
-                    </>
-                  )}
+                <Button type="submit" disabled={saving} size="lg" title="Сохранить изменения">
+                  {saving ? <><Loader2 className="animate-spin mr-2" size={20} /> Сохранение...</> : <><Save size={18} className="mr-2" /> Сохранить</>}
                 </Button>
-                <Button type="button" variant="outline" onClick={closeForm} size="lg">
+                <Button type="button" variant="outline" onClick={closeForm} size="lg" title="Закрыть без сохранения">
                   Отмена
                 </Button>
               </div>

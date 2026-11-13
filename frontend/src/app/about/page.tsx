@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { HeartHandshake, Users, Home, ShieldCheck } from "lucide-react";
 import { fetchGallery } from "@/lib/api-gallery";
 import { getImageUrl } from "@/lib/api-services";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -39,7 +40,6 @@ const principles = [
 ];
 
 export default async function AboutPage() {
-  // Подтягиваем фото из галереи
   const categories = await fetchGallery();
   const allPhotos = categories.flatMap((cat) =>
     cat.items.map((item) => ({
@@ -48,14 +48,13 @@ export default async function AboutPage() {
       alt: item.alt || cat.title,
     }))
   );
-  // Берём первые 4 (или сколько есть)
   const photos = allPhotos.slice(0, 4);
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero */}
       <section className="bg-brand-milk py-8 sm:py-14 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
+          <Breadcrumbs items={[{ label: "О центре" }]} />
           <div className="max-w-3xl">
             <span className="inline-block text-[11px] sm:text-sm font-medium tracking-[0.15em] text-brand-500 uppercase mb-2 sm:mb-4">
               О центре
@@ -71,7 +70,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Миссия */}
       <section className="py-8 sm:py-14 md:py-24 bg-brand-50">
         <div className="container mx-auto px-4 md:px-6 max-w-4xl text-center">
           <span className="inline-block text-[11px] sm:text-sm font-medium tracking-[0.15em] text-brand-500 uppercase mb-2 sm:mb-4">
@@ -90,7 +88,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Принципы */}
       <section className="py-8 sm:py-14 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-3xl mb-6 sm:mb-10 md:mb-12">
@@ -128,7 +125,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Инфраструктура — реальные фото из галереи */}
       <section className="py-8 sm:py-14 md:py-24 bg-brand-milk">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-3xl mb-6 sm:mb-10 md:mb-12">
@@ -188,7 +184,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Юридическая информация */}
       <section className="py-8 sm:py-14 md:py-24">
         <div className="container mx-auto px-4 md:px-6 max-w-4xl">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-brand-900 mb-4 sm:mb-8">
@@ -223,7 +218,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="py-8 sm:py-14 md:py-16 bg-brand-900 text-white text-center">
         <div className="container mx-auto px-4 md:px-6 max-w-3xl">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif mb-2 sm:mb-4">

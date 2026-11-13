@@ -20,7 +20,6 @@ export async function fetchDocuments(): Promise<Document[]> {
   }
 }
 
-// Проверка: PDF или картинка
 export function isPdf(file: string): boolean {
   return file.toLowerCase().endsWith(".pdf");
 }

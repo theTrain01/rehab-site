@@ -18,11 +18,10 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  // metadataBase обязателен для корректных canonical и OG URL
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
     default: "Центр реабилитации DeNAL",
-    template: "%s — Центр DeNAL", // Шаблон для внутренних страниц
+    template: "%s — Центр DeNAL",
   },
   description: "Комплексная помощь, поддержка и создание условий для восстановления.",
   openGraph: {
@@ -32,14 +31,6 @@ export const metadata: Metadata = {
     siteName: "Центр реабилитации DeNAL",
     title: "Центр реабилитации DeNAL",
     description: "Комплексная помощь, поддержка и создание условий для восстановления.",
-    images: [
-      {
-        url: "/images/og-default.jpg", // Сюда нужно будет положить картинку 1200x630
-        width: 1200,
-        height: 630,
-        alt: "Центр реабилитации DeNAL",
-      },
-    ],
   },
   robots: {
     index: true,
@@ -52,6 +43,7 @@ export const metadata: Metadata = {
     },
   },
 };
+
 async function LayoutContent({ children }: { children: React.ReactNode }) {
   const settings = await fetchSettings();
   const pages = await fetchAllPages();

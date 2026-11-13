@@ -6,6 +6,7 @@ import { fetchProgramBySlug } from "@/lib/api-programs";
 import { getImageUrl } from "@/lib/api-services";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, Clock } from "lucide-react";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export async function generateMetadata({
   params,
@@ -51,14 +52,12 @@ export default async function ProgramPage({ params }: { params: Promise<{ slug: 
     <div className="min-h-screen bg-white">
       <section className="bg-brand-milk py-6 sm:py-10 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
-          <Link
-            href="/programs"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm text-brand-500 hover:text-brand-900 mb-4 sm:mb-8 transition-colors"
-          >
-            <ArrowLeft size={14} className="sm:hidden" />
-            <ArrowLeft size={16} className="hidden sm:block" />
-            Все программы
-          </Link>
+          <Breadcrumbs
+            items={[
+              { label: "Программы", href: "/programs" },
+              { label: program.title },
+            ]}
+          />
 
           <div className="grid lg:grid-cols-2 gap-6 lg:gap-12 items-center">
             <div>

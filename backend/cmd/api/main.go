@@ -129,8 +129,6 @@ func main() {
 	adminGroup.GET("/settings", settingsHandler.PublicGet)
 	adminGroup.PUT("/settings", settingsHandler.Update)
 
-	adminGroup.PUT("/settings", settingsHandler.Update)
-
 	// Галерея: категории
 	adminGroup.GET("/gallery/categories", galleryHandler.CategoriesList)
 	adminGroup.POST("/gallery/categories", galleryHandler.CategoryCreate)

@@ -22,16 +22,16 @@ func (h *UploadHandler) Upload(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Файл не найден"})
 	}
 
+	// Максимум 20 МБ (для PDF-лицензий)
 	if file.Size > 20*1024*1024 {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Файл слишком большой (макс 20 МБ)"})
 	}
 
-	// Разрешённые форматы
 	ext := strings.ToLower(filepath.Ext(file.Filename))
 	allowed := map[string]bool{
 		".jpg": true, ".jpeg": true, ".png": true,
 		".webp": true, ".svg": true, ".gif": true,
-		".pdf": true, // для документов
+		".pdf": true, // ← добавлено для лицензий
 	}
 	if !allowed[ext] {
 		return c.JSON(http.StatusBadRequest, map[string]string{
@@ -39,12 +39,10 @@ func (h *UploadHandler) Upload(c echo.Context) error {
 		})
 	}
 
-	// Создаём директорию, если её нет
 	if err := os.MkdirAll(h.UploadsDir, 0755); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Ошибка создания директории"})
 	}
 
-	// Уникальное имя файла: timestamp + расширение
 	filename := fmt.Sprintf("%d%s", time.Now().UnixNano(), ext)
 	dstPath := filepath.Join(h.UploadsDir, filename)
 
@@ -64,7 +62,5 @@ func (h *UploadHandler) Upload(c echo.Context) error {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Ошибка записи файла"})
 	}
 
-	return c.JSON(http.StatusOK, map[string]string{
-		"url": "/uploads/" + filename,
-	})
+	return c.JSON(http.StatusOK, map[string]string{"url": "/uploads/" + filename})
 }

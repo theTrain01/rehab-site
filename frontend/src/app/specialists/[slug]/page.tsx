@@ -6,6 +6,7 @@ import { fetchSpecialistBySlug } from "@/lib/api-specialists";
 import { getImageUrl } from "@/lib/api-services";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, GraduationCap, Briefcase, Award } from "lucide-react";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export async function generateMetadata({
   params,
@@ -56,14 +57,12 @@ export default async function SpecialistPage({
   return (
     <div className="min-h-screen bg-white py-6 sm:py-10 md:py-24">
       <div className="container mx-auto px-4 md:px-6">
-        <Link
-          href="/specialists"
-          className="inline-flex items-center gap-2 text-xs sm:text-sm text-brand-500 hover:text-brand-900 mb-4 sm:mb-8 transition-colors"
-        >
-          <ArrowLeft size={14} className="sm:hidden" />
-          <ArrowLeft size={16} className="hidden sm:block" />
-          Вся команда
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Специалисты", href: "/specialists" },
+            { label: s.name },
+          ]}
+        />
 
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-20">
           <div className="lg:col-span-5">

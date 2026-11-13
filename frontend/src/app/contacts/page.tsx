@@ -1,5 +1,6 @@
 import { ContactsSection } from "@/components/sections/ContactsSection";
 import { ContactForm } from "@/components/sections/ContactForm";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,9 +22,9 @@ export const metadata: Metadata = {
 export default function ContactsPage() {
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero страницы контактов */}
       <section className="bg-brand-milk py-8 sm:py-14 md:py-24">
         <div className="container mx-auto px-4 md:px-6">
+          <Breadcrumbs items={[{ label: "Контакты" }]} />
           <div className="max-w-3xl">
             <span className="inline-block text-[11px] sm:text-sm font-medium tracking-[0.15em] text-brand-500 uppercase mb-2 sm:mb-4">
               Контакты
@@ -39,10 +40,7 @@ export default function ContactsPage() {
         </div>
       </section>
 
-      {/* Блок с картой и контактами (переиспользуем с главной) */}
       <ContactsSection />
-
-      {/* Форма обратной связи */}
       <ContactForm />
     </div>
   );

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
-  Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle,
+  Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, RefreshCw,
 } from "lucide-react";
 
 interface Program {
@@ -68,27 +68,22 @@ export default function AdminProgramsPage() {
   const closeForm = () => { setEditing(null); setIsCreating(false); setError(""); };
 
   const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setSaving(true);
+    e.preventDefault(); setError(""); setSaving(true);
     try {
       if (editing) {
         const updated = await adminFetch<Program>(`/api/admin/programs/${editing.id}`, {
-          method: "PUT",
-          body: JSON.stringify(formData),
+          method: "PUT", body: JSON.stringify(formData),
         });
         setPrograms((prev) => prev.map((p) => (p.id === editing.id ? updated : p)));
       } else {
         const created = await adminFetch<Program>("/api/admin/programs", {
-          method: "POST",
-          body: JSON.stringify(formData),
+          method: "POST", body: JSON.stringify(formData),
         });
         setPrograms((prev) => [...prev, created]);
       }
       closeForm();
-    } catch (err: any) {
-      setError(err.message || "Не удалось сохранить");
-    } finally { setSaving(false); }
+    } catch (err: any) { setError(err.message || "Не удалось сохранить"); }
+    finally { setSaving(false); }
   };
 
   const handleDelete = async (id: number) => {
@@ -109,17 +104,18 @@ export default function AdminProgramsPage() {
       "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
       "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
     };
-  
-    return text
-      .toLowerCase()
-      .split("")
-      .map((char) => translit[char] ?? char)
-      .join("")
-      .replace(/[^a-z0-9\s-]/g, "") // только латиница, цифры, пробелы и дефисы
-      .replace(/\s+/g, "-")
-      .replace(/--+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .trim();
+    return text.toLowerCase().split("").map((c) => translit[c] ?? c).join("")
+      .replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/--+/g, "-")
+      .replace(/^-+|-+$/g, "").trim();
+  };
+
+  const regenerateSlug = () => {
+    if (!formData.title.trim()) {
+      setError("Сначала заполните название — slug генерируется из него");
+      return;
+    }
+    setError("");
+    setFormData({ ...formData, slug: slugify(formData.title) });
   };
 
   return (
@@ -129,7 +125,7 @@ export default function AdminProgramsPage() {
           <h1 className="text-3xl font-serif text-brand-900 mb-2">Программы</h1>
           <p className="text-graphite/70">Программы реабилитации</p>
         </div>
-        <Button onClick={openCreate}>
+        <Button onClick={openCreate} title="Создать новую программу">
           <Plus size={16} className="mr-2" /> Добавить программу
         </Button>
       </div>
@@ -167,11 +163,11 @@ export default function AdminProgramsPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <button onClick={() => openEdit(program)} className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать">
+                        <button onClick={() => openEdit(program)} className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать программу">
                           <Edit size={18} />
                         </button>
                         <button onClick={() => handleDelete(program.id)} disabled={deletingId === program.id}
-                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50" title="Удалить">
+                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50" title="Удалить программу (безвозвратно)">
                           {deletingId === program.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
                         </button>
                       </div>
@@ -187,7 +183,7 @@ export default function AdminProgramsPage() {
       {(editing || isCreating) && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" onClick={closeForm}>
           <div className="bg-white rounded-2xl max-w-3xl w-full p-8 my-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button onClick={closeForm} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite">
+            <button onClick={closeForm} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite" title="Закрыть без сохранения">
               <X size={20} />
             </button>
 
@@ -203,8 +199,28 @@ export default function AdminProgramsPage() {
                     setFormData({ ...formData, title, h1: formData.h1 || title, slug: editing ? formData.slug : slugify(title) });
                   }}
                 />
-                <Input label="URL (slug) *" placeholder="bazovaya-programma" required value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value })} />
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-sm font-medium text-graphite">URL (slug) *</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      required
+                      placeholder="bazovaya-programma"
+                      value={formData.slug}
+                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                      className="flex-1 h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm"
+                    />
+                    <button type="button" onClick={regenerateSlug}
+                      className="h-12 px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-2 transition-colors text-sm font-medium whitespace-nowrap"
+                      title="Автоматически сгенерировать slug из названия (латиница)">
+                      <RefreshCw size={16} />
+                      <span className="hidden sm:inline">Сгенерировать</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-400">
+                    Часть URL после <code>/programs/</code>. Только латиница, цифры и дефисы.
+                  </p>
+                </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-5">
@@ -249,7 +265,8 @@ export default function AdminProgramsPage() {
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-medium text-graphite">Порядок сортировки</label>
                   <input type="number" className="w-full h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                    value={formData.sort_order} onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })} />
+                    value={formData.sort_order} onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
+                    title="Меньшее число — выше в списке на сайте" />
                 </div>
                 <div className="flex items-end">
                   <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors w-full">
@@ -267,10 +284,10 @@ export default function AdminProgramsPage() {
               )}
 
               <div className="flex gap-3 pt-4">
-                <Button type="submit" disabled={saving} size="lg">
+                <Button type="submit" disabled={saving} size="lg" title="Сохранить изменения">
                   {saving ? <><Loader2 className="animate-spin mr-2" size={20} /> Сохранение...</> : <><Save size={18} className="mr-2" /> Сохранить</>}
                 </Button>
-                <Button type="button" variant="outline" onClick={closeForm} size="lg">Отмена</Button>
+                <Button type="button" variant="outline" onClick={closeForm} size="lg" title="Закрыть без сохранения">Отмена</Button>
               </div>
             </form>
           </div>
