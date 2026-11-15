@@ -29,9 +29,9 @@ export function ReviewsCarousel({ reviews }: { reviews: Review[] }) {
         </div>
 
         <div className="max-w-4xl mx-auto relative px-2 sm:px-6 md:px-12 lg:px-16">
-          <div
+        <div
             key={currentIndex}
-            className="animate-review bg-white p-5 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative z-10"
+            className="animate-review-slide bg-white p-5 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative z-10"
           >
             <Quote size={28} className="text-brand-300 mb-3 sm:mb-6 lg:mb-8 sm:hidden" />
             <Quote size={48} className="hidden sm:block text-brand-300 mb-6 lg:mb-8" />

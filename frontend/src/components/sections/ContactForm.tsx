@@ -101,7 +101,7 @@ export function ContactForm() {
             {/* Правая часть: форма */}
             <div className="lg:col-span-3 p-5 sm:p-8 lg:p-12">
               {status === "success" ? (
-                <div className="h-full flex flex-col items-center justify-center text-center space-y-3 sm:space-y-4 py-8 sm:py-12">
+                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12 animate-fade-up">
                   <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-2 sm:mb-4">
                     <Check size={28} className="sm:hidden" />
                     <Check size={32} className="hidden sm:block" />

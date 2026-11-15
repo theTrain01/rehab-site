@@ -50,21 +50,11 @@ export default function AdminProgramsPage() {
 
   useEffect(() => { loadPrograms(); }, []);
 
-  const openCreate = () => {
-    setFormData(emptyProgram);
-    setEditing(null);
-    setIsCreating(true);
-    setError("");
-  };
-
+  const openCreate = () => { setFormData(emptyProgram); setEditing(null); setIsCreating(true); setError(""); };
   const openEdit = (program: Program) => {
     const { id, ...rest } = program;
-    setFormData(rest);
-    setEditing(program);
-    setIsCreating(false);
-    setError("");
+    setFormData(rest); setEditing(program); setIsCreating(false); setError("");
   };
-
   const closeForm = () => { setEditing(null); setIsCreating(false); setError(""); };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -110,65 +100,63 @@ export default function AdminProgramsPage() {
   };
 
   const regenerateSlug = () => {
-    if (!formData.title.trim()) {
-      setError("Сначала заполните название — slug генерируется из него");
-      return;
-    }
-    setError("");
-    setFormData({ ...formData, slug: slugify(formData.title) });
+    if (!formData.title.trim()) { setError("Сначала заполните название"); return; }
+    setError(""); setFormData({ ...formData, slug: slugify(formData.title) });
   };
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-serif text-brand-900 mb-2">Программы</h1>
-          <p className="text-graphite/70">Программы реабилитации</p>
+          <h1 className="text-xl sm:text-3xl font-serif text-brand-900 mb-1 sm:mb-2">Программы</h1>
+          <p className="text-xs sm:text-base text-graphite/70">Программы реабилитации</p>
         </div>
-        <Button onClick={openCreate} title="Создать новую программу">
-          <Plus size={16} className="mr-2" /> Добавить программу
+        <Button onClick={openCreate} size="sm" className="self-start sm:self-auto">
+          <Plus size={14} className="mr-1.5 sm:mr-2" />
+          <span className="text-xs sm:text-sm">Добавить</span>
         </Button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-gray-400 flex items-center justify-center gap-2">
-            <Loader2 className="animate-spin" size={20} /> Загрузка...
+          <div className="p-8 sm:p-12 text-center text-gray-400 flex items-center justify-center gap-2 text-sm">
+            <Loader2 className="animate-spin" size={18} /> Загрузка...
           </div>
         ) : programs.length === 0 ? (
-          <div className="p-12 text-center text-gray-400">Пока нет программ.</div>
+          <div className="p-8 sm:p-12 text-center text-gray-400 text-sm">Пока нет программ.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px]">
+            <table className="w-full min-w-[550px]">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Название</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Длительность</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Статус</th>
-                  <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Действия</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Название</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Длит.</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Статус</th>
+                  <th className="text-right px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Действия</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {programs.map((program) => (
                   <tr key={program.id} className="hover:bg-brand-milk transition-colors">
-                    <td className="px-6 py-4 text-sm font-medium text-graphite">{program.title}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500">{program.duration || "—"}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4 text-xs sm:text-sm font-medium text-graphite">{program.title}</td>
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4 text-[11px] sm:text-sm text-gray-500 whitespace-nowrap">{program.duration || "—"}</td>
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4">
+                      <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${
                         program.published ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
                       }`}>
-                        {program.published ? <Eye size={12} /> : <EyeOff size={12} />}
-                        {program.published ? "Опубликовано" : "Черновик"}
+                        {program.published ? <Eye size={10} /> : <EyeOff size={10} />}
+                        <span className="hidden sm:inline">{program.published ? "Опубликовано" : "Черновик"}</span>
+                        <span className="sm:hidden">{program.published ? "Да" : "Нет"}</span>
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button onClick={() => openEdit(program)} className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать программу">
-                          <Edit size={18} />
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4">
+                      <div className="flex items-center justify-end gap-1 sm:gap-2">
+                        <button onClick={() => openEdit(program)} className="p-1.5 sm:p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg">
+                          <Edit size={14} />
                         </button>
                         <button onClick={() => handleDelete(program.id)} disabled={deletingId === program.id}
-                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50" title="Удалить программу (безвозвратно)">
-                          {deletingId === program.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
+                          className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50">
+                          {deletingId === program.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                         </button>
                       </div>
                     </td>
@@ -181,18 +169,18 @@ export default function AdminProgramsPage() {
       </div>
 
       {(editing || isCreating) && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" onClick={closeForm}>
-          <div className="bg-white rounded-2xl max-w-3xl w-full p-8 my-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button onClick={closeForm} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite" title="Закрыть без сохранения">
-              <X size={20} />
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl sm:rounded-2xl max-w-full sm:max-w-3xl w-full p-4 sm:p-8 my-2 sm:my-8 relative">
+            <button onClick={closeForm} className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 text-gray-400 hover:text-graphite">
+              <X size={18} />
             </button>
 
-            <h2 className="text-2xl font-serif text-brand-900 mb-6">
+            <h2 className="text-lg sm:text-2xl font-serif text-brand-900 mb-4 sm:mb-6 pr-8">
               {editing ? "Редактировать программу" : "Новая программа"}
             </h2>
 
-            <form onSubmit={handleSave} className="space-y-5">
-              <div className="grid md:grid-cols-2 gap-5">
+            <form onSubmit={handleSave} className="space-y-4 sm:space-y-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
                 <Input label="Название *" placeholder="Базовая программа" required value={formData.title}
                   onChange={(e) => {
                     const title = e.target.value;
@@ -202,92 +190,84 @@ export default function AdminProgramsPage() {
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-medium text-graphite">URL (slug) *</label>
                   <div className="flex gap-2">
-                    <input
-                      type="text"
-                      required
-                      placeholder="bazovaya-programma"
-                      value={formData.slug}
+                    <input type="text" required placeholder="bazovaya-programma" value={formData.slug}
                       onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      className="flex-1 h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm"
-                    />
+                      className="flex-1 min-w-0 h-10 sm:h-12 px-3 sm:px-4 rounded-lg border border-gray-200 bg-white text-graphite font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
                     <button type="button" onClick={regenerateSlug}
-                      className="h-12 px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-2 transition-colors text-sm font-medium whitespace-nowrap"
-                      title="Автоматически сгенерировать slug из названия (латиница)">
-                      <RefreshCw size={16} />
+                      className="h-10 sm:h-12 px-2.5 sm:px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium whitespace-nowrap">
+                      <RefreshCw size={14} />
                       <span className="hidden sm:inline">Сгенерировать</span>
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400">
-                    Часть URL после <code>/programs/</code>. Только латиница, цифры и дефисы.
-                  </p>
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
                 <Input label="Продолжительность" placeholder="21 день" value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })} />
-                <Input label="Заголовок H1" placeholder="Оставьте пустым — будет использован заголовок" value={formData.h1}
+                <Input label="Заголовок H1" placeholder="Оставьте пустым" value={formData.h1}
                   onChange={(e) => setFormData({ ...formData, h1: e.target.value })} />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-graphite">Краткое описание</label>
-                <textarea className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite min-h-[80px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                  placeholder="Краткое описание программы" value={formData.short_desc}
+                <textarea className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm min-h-[70px] sm:min-h-[80px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                  placeholder="Краткое описание" value={formData.short_desc}
                   onChange={(e) => setFormData({ ...formData, short_desc: e.target.value })} />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-graphite">Полное описание</label>
-                <textarea className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite min-h-[160px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                  placeholder="Подробное описание программы" value={formData.content}
+                <textarea className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm min-h-[120px] sm:min-h-[160px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                  placeholder="Подробное описание" value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })} />
               </div>
 
               <ImageUploader label="Изображение программы" value={formData.image}
                 onChange={(url) => setFormData({ ...formData, image: url })} />
 
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-sm font-semibold text-graphite mb-3">SEO</h3>
-                <div className="space-y-4">
-                  <Input label="SEO Title" placeholder="Title для поисковиков" value={formData.seo_title}
+              <div className="pt-3 sm:pt-4 border-t border-gray-100">
+                <h3 className="text-sm font-semibold text-graphite mb-2 sm:mb-3">SEO</h3>
+                <div className="space-y-3 sm:space-y-4">
+                  <Input label="SEO Title" value={formData.seo_title}
                     onChange={(e) => setFormData({ ...formData, seo_title: e.target.value })} />
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-medium text-graphite">SEO Description</label>
-                    <textarea className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite min-h-[60px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                      placeholder="Description (до 160 символов)" value={formData.seo_description}
+                    <textarea className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm min-h-[50px] sm:min-h-[60px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      value={formData.seo_description}
                       onChange={(e) => setFormData({ ...formData, seo_description: e.target.value })} />
                   </div>
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-medium text-graphite">Порядок сортировки</label>
-                  <input type="number" className="w-full h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                    value={formData.sort_order} onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
-                    title="Меньшее число — выше в списке на сайте" />
+                  <input type="number" className="w-full h-10 sm:h-12 px-3 sm:px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    value={formData.sort_order}
+                    onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })} />
                 </div>
                 <div className="flex items-end">
-                  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors w-full">
+                  <label className="flex items-center gap-2.5 sm:gap-3 cursor-pointer p-2.5 sm:p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors w-full">
                     <input type="checkbox" className="w-4 h-4 text-brand-500 rounded border-gray-300"
-                      checked={formData.published} onChange={(e) => setFormData({ ...formData, published: e.target.checked })} />
-                    <span className="text-sm font-medium text-graphite">Опубликовать на сайте</span>
+                      checked={formData.published}
+                      onChange={(e) => setFormData({ ...formData, published: e.target.checked })} />
+                    <span className="text-xs sm:text-sm font-medium text-graphite">Опубликовать</span>
                   </label>
                 </div>
               </div>
 
               {error && (
                 <div className="flex items-center gap-2 text-red-500 text-sm bg-red-50 p-3 rounded-lg">
-                  <AlertCircle size={18} /><span>{error}</span>
+                  <AlertCircle size={16} /><span>{error}</span>
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4">
-                <Button type="submit" disabled={saving} size="lg" title="Сохранить изменения">
-                  {saving ? <><Loader2 className="animate-spin mr-2" size={20} /> Сохранение...</> : <><Save size={18} className="mr-2" /> Сохранить</>}
+              <div className="flex flex-wrap gap-2 sm:gap-3 pt-3 sm:pt-4">
+                <Button type="submit" disabled={saving} size="sm" className="sm:h-11 sm:px-6">
+                  {saving ? <><Loader2 className="animate-spin mr-1.5" size={16} /> Сохранение...</> : <><Save size={16} className="mr-1.5" /> Сохранить</>}
                 </Button>
-                <Button type="button" variant="outline" onClick={closeForm} size="lg" title="Закрыть без сохранения">Отмена</Button>
+                <Button type="button" variant="outline" onClick={closeForm} size="sm" className="sm:h-11 sm:px-6">Отмена</Button>
               </div>
             </form>
           </div>

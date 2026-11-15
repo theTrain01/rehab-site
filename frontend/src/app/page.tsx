@@ -10,24 +10,22 @@ import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ContactsSection } from "@/components/sections/ContactsSection";
 import { ContactForm } from "@/components/sections/ContactForm";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 export default function Home() {
   return (
     <div className="min-h-screen">
       <HeroSection />
-      <AboutSection />
+      <ScrollReveal><AboutSection /></ScrollReveal>
       <ServicesSection />
       <AdvantagesSection />
       <ProgramsSection />
       <StagesSection />
       <SpecialistsSection />
-      <StayConditionsSection />
-      <ReviewsSection />
-      <FaqSection />
-      <ContactsSection />
-
-      {/* Остальные блоки добавим сюда позже */}
-
+      <ScrollReveal><StayConditionsSection /></ScrollReveal>
+      <ScrollReveal><ReviewsSection /></ScrollReveal>
+      <ScrollReveal><FaqSection /></ScrollReveal>
+      <ScrollReveal><ContactsSection /></ScrollReveal>
       <ContactForm />
     </div>
   );

@@ -19,6 +19,7 @@ export const siteConfig = {
     { title: "Программы", href: "/programs" },
     { title: "Специалисты", href: "/specialists" },
     { title: "Контакты", href: "/contacts" },
+    { title: "Новости", href: "/news" },
     { title: "Отзывы", href: "/reviews" },
   ],
   // Меню для подвала (Footer)
@@ -30,6 +31,7 @@ export const siteConfig = {
     { title: "Специалисты", href: "/specialists" },
     { title: "Галерея", href: "/gallery" },
     { title: "Отзывы", href: "/reviews" },
+    { title: "Новости", href: "/news" },
     { title: "Контакты", href: "/contacts" },
   ]
 };

@@ -60,6 +60,8 @@ func main() {
 	galleryHandler := &handlers.GalleryHandler{DB: db}
 	documentHandler := &handlers.DocumentHandler{DB: db}
 	pageHandler := &handlers.PageHandler{DB: db}
+	newsHandler := &handlers.NewsHandler{DB: db}
+
 	// --- Публичные роуты ---
 	e.GET("/health", h.Check)
 	e.POST("/api/leads", leadHandler.Create)
@@ -78,6 +80,8 @@ func main() {
 	e.GET("/api/documents", documentHandler.PublicList)
 	e.GET("/api/pages/:slug", pageHandler.GetBySlug)
 	e.GET("/api/pages", pageHandler.PublicList)
+	e.GET("/api/news", newsHandler.PublicList)
+	e.GET("/api/news/:slug", newsHandler.PublicGetBySlug)
 	// --- Защищённые роуты (только с токеном) ---
 	adminGroup := e.Group("/api/admin")
 	adminGroup.Use(handlers.AuthMiddleware(cfg))
@@ -149,6 +153,13 @@ func main() {
 	adminGroup.POST("/pages", pageHandler.Create)
 	adminGroup.PUT("/pages/:id", pageHandler.Update)
 	adminGroup.DELETE("/pages/:id", pageHandler.Delete)
+
+	// Новости
+	adminGroup.GET("/news", newsHandler.AdminList)
+	adminGroup.GET("/news/:id", newsHandler.AdminGetByID)
+	adminGroup.POST("/news", newsHandler.Create)
+	adminGroup.PUT("/news/:id", newsHandler.Update)
+	adminGroup.DELETE("/news/:id", newsHandler.Delete)
 
 	log.Printf("🚀 API listening on :%s", cfg.BackendPort)
 	if err := e.Start(":" + cfg.BackendPort); err != nil {

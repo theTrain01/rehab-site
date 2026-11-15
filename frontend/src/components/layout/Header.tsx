@@ -50,7 +50,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
               <Link
                 key={item.title}
                 href={item.href}
-                className={`text-sm transition-colors relative ${
+                className={`text-sm transition-colors relative link-underline ${
                   active
                     ? "text-brand-500 font-semibold"
                     : "text-graphite font-medium hover:text-brand-500"

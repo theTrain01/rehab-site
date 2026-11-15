@@ -34,9 +34,9 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
             setActiveCategory("all");
             setIndex(-1);
           }}
-          className={`flex-shrink-0 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+          className={`flex-shrink-0 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 whitespace-nowrap ${
             activeCategory === "all"
-              ? "bg-brand-500 text-white"
+              ? "bg-brand-500 text-white shadow-sm"
               : "bg-brand-milk text-graphite hover:bg-brand-50"
           }`}
         >
@@ -49,9 +49,9 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
               setActiveCategory(cat.slug);
               setIndex(-1);
             }}
-            className={`flex-shrink-0 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`flex-shrink-0 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 whitespace-nowrap ${
               activeCategory === cat.slug
-                ? "bg-brand-500 text-white"
+                ? "bg-brand-500 text-white shadow-sm"
                 : "bg-brand-milk text-graphite hover:bg-brand-50"
             }`}
           >
@@ -60,13 +60,16 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
         ))}
       </div>
 
-      {/* Сетка — 2 колонки на мобилке */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 auto-rows-[150px] sm:auto-rows-[200px] lg:auto-rows-[250px]">
+      {/* Сетка — с плавным появлением при смене фильтра */}
+      <div
+        key={activeCategory}
+        className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 auto-rows-[150px] sm:auto-rows-[200px] lg:auto-rows-[250px] animate-fade-up"
+      >
         {filteredItems.map((img, i) => (
           <div
             key={img.id}
             onClick={() => setIndex(i)}
-            className={`relative group cursor-pointer overflow-hidden rounded-lg sm:rounded-xl bg-gray-100 ${
+            className={`relative group cursor-pointer overflow-hidden rounded-lg sm:rounded-xl bg-gray-100 card-shadow card-shadow-hover hover:-translate-y-[2px] ${
               i === 0 && filteredItems.length > 3 ? "sm:col-span-2 sm:row-span-2" : ""
             }`}
           >
@@ -75,11 +78,11 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
               alt={img.alt || "Фото центра"}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
             />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-500" />
             {img.alt && (
-              <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 text-white text-[10px] sm:text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity line-clamp-1">
+              <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 text-white text-[10px] sm:text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500 line-clamp-1">
                 {img.alt}
               </div>
             )}
@@ -93,7 +96,7 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
         index={index}
         slides={slides}
         plugins={[Thumbnails, Zoom]}
-        animation={{ fade: 300, swipe: 300 }}
+        animation={{ fade: 400, swipe: 400 }}
         carousel={{ padding: 0, spacing: 16 }}
       />
     </>

@@ -9,13 +9,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", ...props }, ref) => {
-    
-    const baseStyles = "inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
-    
+    const baseStyles =
+      "btn-ripple inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+
     const variants = {
-        primary: "bg-brand-500 text-white hover:bg-brand-900",
-        secondary: "bg-brand-50 text-brand-900 hover:bg-brand-100",
-        outline: "border-2 border-brand-500 text-brand-500 hover:bg-brand-50",
+      primary:
+        "btn-shine bg-brand-500 text-white hover:bg-brand-900 shadow-sm hover:shadow-md",
+      secondary:
+        "bg-brand-50 text-brand-700 hover:bg-brand-100",
+      outline:
+        "border-2 border-brand-500 text-brand-500 hover:bg-brand-50",
     };
 
     const sizes = {
@@ -27,7 +30,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
-        className={twMerge(clsx(baseStyles, variants[variant], sizes[size], className))}
+        className={twMerge(
+          clsx(baseStyles, variants[variant], sizes[size], className)
+        )}
         {...props}
       />
     );

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @theme {
   /* Цвета DeNAL из ТЗ */
@@ -9,8 +10,8 @@
   --color-graphite:  #252B26; /* Основной текст */
 
   /* Шрифты */
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-nunito), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
 }
 
 body {
@@ -84,4 +85,270 @@ a,
   select {
     font-size: 16px;
   }
+}
+
+@keyframes blob-float-1 {
+  0%, 100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  25% {
+    border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+    transform: translate(6px, -8px) scale(1.04) rotate(3deg);
+  }
+  50% {
+    border-radius: 50% 60% 30% 60% / 30% 60% 70% 40%;
+    transform: translate(-4px, -12px) scale(1.06) rotate(-2deg);
+  }
+  75% {
+    border-radius: 60% 40% 60% 30% / 60% 30% 50% 70%;
+    transform: translate(-8px, -6px) scale(1.03) rotate(2deg);
+  }
+}
+
+@keyframes blob-float-2 {
+  0%, 100% {
+    border-radius: 40% 60% 70% 30% / 50% 60% 40% 60%;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    border-radius: 70% 30% 40% 60% / 40% 70% 30% 60%;
+    transform: translate(-6px, 6px) scale(1.05) rotate(-3deg);
+  }
+  66% {
+    border-radius: 30% 70% 60% 40% / 60% 40% 70% 30%;
+    transform: translate(4px, 10px) scale(1.08) rotate(4deg);
+  }
+}
+
+.animate-blob-1 {
+  animation: blob-float-1 8s ease-in-out infinite;
+}
+
+.animate-blob-2 {
+  animation: blob-float-2 10s ease-in-out infinite;
+  animation-delay: -3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blob-1,
+  .animate-blob-2 {
+    animation: none;
+  }
+}
+
+.section-py {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+@media (min-width: 640px) {
+  .section-py {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+@media (min-width: 1024px) {
+  .section-py {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+
+/* Декоративная линия под надзаголовком */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-brand-500);
+  margin-bottom: 1rem;
+}
+.section-eyebrow::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 1px;
+  background-color: var(--color-brand-500);
+  opacity: 0.5;
+}
+
+/* Мягкая тень для карточек */
+.card-shadow {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 4px 12px rgba(23, 75, 39, 0.04);
+}
+.card-shadow-hover {
+  transition:
+    box-shadow 1s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.card-shadow-hover:hover {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.03),
+    0 8px 24px rgba(23, 75, 39, 0.07);
+}
+/* Плавное появление при скролле */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fadeUp 0.7s ease-out both;
+}
+
+/* Мягкий градиент для фона Hero */
+.hero-gradient {
+  background:
+    radial-gradient(ellipse at top left, rgba(234, 241, 233, 0.7) 0%, transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(234, 241, 233, 0.5) 0%, transparent 60%),
+    #ffffff;
+}
+
+/* Ripple для кнопок */
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+}
+.btn-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,0.4) 10%, transparent 10.5%);
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(10);
+  opacity: 0;
+  transition: transform 0.5s, opacity 0.8s;
+}
+.btn-ripple:active::after {
+  transform: scale(0);
+  opacity: 0.3;
+  transition: 0s;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(40, 107, 50, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(40, 107, 50, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(40, 107, 50, 0);
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring { animation: none; }
+}
+
+/* Подчёркивание ссылок (Header / Footer) */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Блик на кнопке */
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-150%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: translateX(-150%) skewX(-20deg);
+  pointer-events: none;
+}
+.btn-shine:hover::before {
+  animation: shine-sweep 0.9s ease-out;
+}
+
+/* Slide-смена отзывов */
+@keyframes reviewSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.animate-review-slide {
+  animation: reviewSlideIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes successPop {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-success-pop {
+  animation: successPop 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.prose {
+  --tw-prose-headings: #174B27;
+  --tw-prose-body: #374151;
+  --tw-prose-links: #286B32;
+  --tw-prose-bold: #252B26;
+  --tw-prose-quotes: #6B7280;
+  --tw-prose-quote-borders: #286B32;
+  --tw-prose-counters: #286B32;
+  --tw-prose-bullets: #286B32;
+}
+
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  font-family: var(--font-lora), Georgia, serif;
+}
+
+.prose img {
+  border-radius: 1rem;
 }

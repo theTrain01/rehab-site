@@ -48,12 +48,12 @@ export function Footer({
             <ul className="space-y-2 sm:space-y-3">
               {siteConfig.footerNav.map((item) => (
                 <li key={item.title}>
-                  <Link
-                    href={item.href}
-                    className="text-xs sm:text-sm text-brand-50/80 hover:text-white transition-colors"
-                  >
-                    {item.title}
-                  </Link>
+                 <Link
+                  href={item.href}
+                  className="text-sm text-brand-50/80 hover:text-white transition-colors link-underline"
+                >
+                  {item.title}
+                </Link>
                 </li>
               ))}
             </ul>

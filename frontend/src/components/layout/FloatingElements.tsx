@@ -72,11 +72,11 @@ export function FloatingElements({ settings }: { settings: SiteSettings }) {
       )}
 
       {/* Кнопка вызова меню */}
-      <button
-        onClick={() => setIsContactOpen(!isContactOpen)}
-        className="bg-brand-500 hover:bg-brand-900 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105"
-        aria-label="Связаться с нами"
-      >
+        <button
+          onClick={() => setIsContactOpen(!isContactOpen)}
+          className="bg-brand-500 hover:bg-brand-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105 pulse-ring"
+          aria-label="Связаться с нами"
+        >
         {isContactOpen ? (
           <X size={20} className="sm:hidden" />
         ) : (

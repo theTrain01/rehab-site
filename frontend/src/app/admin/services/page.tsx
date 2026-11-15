@@ -50,10 +50,7 @@ export default function AdminServicesPage() {
   useEffect(() => { loadServices(); }, []);
 
   const openCreate = () => {
-    setFormData(emptyService);
-    setEditing(null);
-    setIsCreating(true);
-    setError("");
+    setFormData(emptyService); setEditing(null); setIsCreating(true); setError("");
   };
 
   const openEdit = (service: Service) => {
@@ -64,9 +61,7 @@ export default function AdminServicesPage() {
       seo_description: service.seo_description,
       published: service.published, sort_order: service.sort_order,
     });
-    setEditing(service);
-    setIsCreating(false);
-    setError("");
+    setEditing(service); setIsCreating(false); setError("");
   };
 
   const closeForm = () => { setEditing(null); setIsCreating(false); setError(""); };
@@ -124,65 +119,59 @@ export default function AdminServicesPage() {
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-serif text-brand-900 mb-2">Услуги</h1>
-          <p className="text-graphite/70">Направления деятельности центра</p>
+          <h1 className="text-xl sm:text-3xl font-serif text-brand-900 mb-1 sm:mb-2">Услуги</h1>
+          <p className="text-xs sm:text-base text-graphite/70">Направления деятельности центра</p>
         </div>
-        <Button onClick={openCreate} title="Создать новую услугу">
-          <Plus size={16} className="mr-2" /> Добавить услугу
+        <Button onClick={openCreate} size="sm" className="self-start sm:self-auto">
+          <Plus size={14} className="mr-1.5 sm:mr-2" />
+          <span className="text-xs sm:text-sm">Добавить</span>
         </Button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-gray-400 flex items-center justify-center gap-2">
-            <Loader2 className="animate-spin" size={20} /> Загрузка...
+          <div className="p-8 sm:p-12 text-center text-gray-400 flex items-center justify-center gap-2 text-sm">
+            <Loader2 className="animate-spin" size={18} /> Загрузка...
           </div>
         ) : services.length === 0 ? (
-          <div className="p-12 text-center text-gray-400">
-            Пока нет услуг. Нажмите «Добавить услугу», чтобы создать первую.
+          <div className="p-8 sm:p-12 text-center text-gray-400 text-sm">
+            Пока нет услуг. Нажмите «Добавить», чтобы создать первую.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px]">
+            <table className="w-full min-w-[550px]">
               <thead className="bg-gray-50 border-b border-gray-100">
                 <tr>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Название</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">URL (slug)</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Статус</th>
-                  <th className="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Действия</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Название</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">URL</th>
+                  <th className="text-left px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Статус</th>
+                  <th className="text-right px-3 sm:px-6 py-2 sm:py-3 text-[10px] sm:text-xs font-medium text-gray-500 uppercase">Действия</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {services.map((service) => (
                   <tr key={service.id} className="hover:bg-brand-milk transition-colors">
-                    <td className="px-6 py-4 text-sm font-medium text-graphite">{service.title}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500 font-mono">/services/{service.slug}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4 text-xs sm:text-sm font-medium text-graphite">{service.title}</td>
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4 text-[10px] sm:text-sm text-gray-500 font-mono whitespace-nowrap">/services/{service.slug}</td>
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4">
+                      <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${
                         service.published ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
                       }`}>
-                        {service.published ? <Eye size={12} /> : <EyeOff size={12} />}
-                        {service.published ? "Опубликовано" : "Черновик"}
+                        {service.published ? <Eye size={10} /> : <EyeOff size={10} />}
+                        <span className="hidden sm:inline">{service.published ? "Опубликовано" : "Черновик"}</span>
+                        <span className="sm:hidden">{service.published ? "Да" : "Нет"}</span>
                       </span>
                     </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => openEdit(service)}
-                          className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg transition-colors"
-                          title="Редактировать услугу"
-                        >
-                          <Edit size={18} />
+                    <td className="px-3 sm:px-6 py-2.5 sm:py-4">
+                      <div className="flex items-center justify-end gap-1 sm:gap-2">
+                        <button onClick={() => openEdit(service)} className="p-1.5 sm:p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать">
+                          <Edit size={14} />
                         </button>
-                        <button
-                          onClick={() => handleDelete(service.id)}
-                          disabled={deletingId === service.id}
-                          className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
-                          title="Удалить услугу (безвозвратно)"
-                        >
-                          {deletingId === service.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
+                        <button onClick={() => handleDelete(service.id)} disabled={deletingId === service.id}
+                          className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50" title="Удалить">
+                          {deletingId === service.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                         </button>
                       </div>
                     </td>
@@ -194,29 +183,20 @@ export default function AdminServicesPage() {
         )}
       </div>
 
+      {/* Модалка — БЕЗ закрытия по клику вне */}
       {(editing || isCreating) && (
-        <div
-          className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto"
-          onClick={closeForm}
-        >
-          <div
-            className="bg-white rounded-2xl max-w-3xl w-full p-8 my-8 relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              onClick={closeForm}
-              className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite"
-              title="Закрыть без сохранения"
-            >
-              <X size={20} />
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl sm:rounded-2xl max-w-full sm:max-w-3xl w-full p-4 sm:p-8 my-2 sm:my-8 relative">
+            <button onClick={closeForm} className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 text-gray-400 hover:text-graphite">
+              <X size={18} />
             </button>
 
-            <h2 className="text-2xl font-serif text-brand-900 mb-6">
+            <h2 className="text-lg sm:text-2xl font-serif text-brand-900 mb-4 sm:mb-6 pr-8">
               {editing ? "Редактировать услугу" : "Новая услуга"}
             </h2>
 
-            <form onSubmit={handleSave} className="space-y-5">
-              <div className="grid md:grid-cols-2 gap-5">
+            <form onSubmit={handleSave} className="space-y-4 sm:space-y-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
                 <Input
                   label="Название *"
                   placeholder="Например: Физическая реабилитация"
@@ -224,12 +204,7 @@ export default function AdminServicesPage() {
                   value={formData.title}
                   onChange={(e) => {
                     const title = e.target.value;
-                    setFormData({
-                      ...formData,
-                      title,
-                      h1: formData.h1 || title,
-                      slug: editing ? formData.slug : slugify(title),
-                    });
+                    setFormData({ ...formData, title, h1: formData.h1 || title, slug: editing ? formData.slug : slugify(title) });
                   }}
                 />
 
@@ -242,20 +217,20 @@ export default function AdminServicesPage() {
                       placeholder="fizicheskaya-reabilitaciya"
                       value={formData.slug}
                       onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      className="flex-1 h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm"
+                      className="flex-1 min-w-0 h-10 sm:h-12 px-3 sm:px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-xs sm:text-sm"
                     />
                     <button
                       type="button"
                       onClick={regenerateSlug}
-                      className="h-12 px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-2 transition-colors text-sm font-medium whitespace-nowrap"
-                      title="Автоматически сгенерировать slug из названия (латиница)"
+                      className="h-10 sm:h-12 px-2.5 sm:px-4 rounded-lg border border-brand-500 text-brand-500 hover:bg-brand-50 flex items-center gap-1 sm:gap-2 transition-colors text-xs sm:text-sm font-medium whitespace-nowrap"
+                      title="Автоматически сгенерировать slug"
                     >
-                      <RefreshCw size={16} />
+                      <RefreshCw size={14} />
                       <span className="hidden sm:inline">Сгенерировать</span>
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400">
-                    Часть URL после <code>/services/</code>. Только латиница, цифры и дефисы.
+                  <p className="text-[10px] sm:text-xs text-gray-400">
+                    Часть URL после <code>/services/</code>.
                   </p>
                 </div>
               </div>
@@ -270,7 +245,7 @@ export default function AdminServicesPage() {
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-graphite">Краткое описание</label>
                 <textarea
-                  className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[80px] resize-y"
+                  className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[70px] sm:min-h-[80px] resize-y"
                   placeholder="Опишите услугу в 1–2 предложениях"
                   value={formData.short_desc}
                   onChange={(e) => setFormData({ ...formData, short_desc: e.target.value })}
@@ -280,7 +255,7 @@ export default function AdminServicesPage() {
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-graphite">Полное описание</label>
                 <textarea
-                  className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[160px] resize-y"
+                  className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[120px] sm:min-h-[160px] resize-y"
                   placeholder="Подробное описание услуги"
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
@@ -293,9 +268,9 @@ export default function AdminServicesPage() {
                 onChange={(url) => setFormData({ ...formData, image: url })}
               />
 
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-sm font-semibold text-graphite mb-3">SEO</h3>
-                <div className="space-y-4">
+              <div className="pt-3 sm:pt-4 border-t border-gray-100">
+                <h3 className="text-sm font-semibold text-graphite mb-2 sm:mb-3">SEO</h3>
+                <div className="space-y-3 sm:space-y-4">
                   <Input
                     label="SEO Title"
                     placeholder="Title для поисковых систем"
@@ -305,8 +280,8 @@ export default function AdminServicesPage() {
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-medium text-graphite">SEO Description</label>
                     <textarea
-                      className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[60px] resize-y"
-                      placeholder="Description для поисковых систем (до 160 символов)"
+                      className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 min-h-[50px] sm:min-h-[60px] resize-y"
+                      placeholder="Description (до 160 символов)"
                       value={formData.seo_description}
                       onChange={(e) => setFormData({ ...formData, seo_description: e.target.value })}
                     />
@@ -314,41 +289,40 @@ export default function AdminServicesPage() {
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-sm font-medium text-graphite">Порядок сортировки</label>
                   <input
                     type="number"
-                    className="w-full h-12 px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-10 sm:h-12 px-3 sm:px-4 rounded-lg border border-gray-200 bg-white text-graphite focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     value={formData.sort_order}
                     onChange={(e) => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
-                    title="Меньшее число — выше в списке на сайте"
                   />
                 </div>
                 <div className="flex items-end">
-                  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors w-full">
+                  <label className="flex items-center gap-2.5 sm:gap-3 cursor-pointer p-2.5 sm:p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors w-full">
                     <input
                       type="checkbox"
                       className="w-4 h-4 text-brand-500 rounded border-gray-300 focus:ring-brand-500"
                       checked={formData.published}
                       onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
                     />
-                    <span className="text-sm font-medium text-graphite">Опубликовать на сайте</span>
+                    <span className="text-xs sm:text-sm font-medium text-graphite">Опубликовать</span>
                   </label>
                 </div>
               </div>
 
               {error && (
                 <div className="flex items-center gap-2 text-red-500 text-sm bg-red-50 p-3 rounded-lg">
-                  <AlertCircle size={18} /><span>{error}</span>
+                  <AlertCircle size={16} /><span>{error}</span>
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4">
-                <Button type="submit" disabled={saving} size="lg" title="Сохранить изменения">
-                  {saving ? <><Loader2 className="animate-spin mr-2" size={20} /> Сохранение...</> : <><Save size={18} className="mr-2" /> Сохранить</>}
+              <div className="flex flex-wrap gap-2 sm:gap-3 pt-3 sm:pt-4">
+                <Button type="submit" disabled={saving} size="sm" className="sm:h-11 sm:px-6">
+                  {saving ? <><Loader2 className="animate-spin mr-1.5" size={16} /> Сохранение...</> : <><Save size={16} className="mr-1.5" /> Сохранить</>}
                 </Button>
-                <Button type="button" variant="outline" onClick={closeForm} size="lg" title="Закрыть без сохранения">
+                <Button type="button" variant="outline" onClick={closeForm} size="sm" className="sm:h-11 sm:px-6">
                   Отмена
                 </Button>
               </div>

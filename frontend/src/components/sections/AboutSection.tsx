@@ -30,7 +30,7 @@ export function AboutSection() {
           <div className="hidden sm:block relative">
             <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-brand-milk">
               <Image
-                src="/images/about-placeholder.svg"
+                src="/images/about.png"
                 alt="Территория центра реабилитации DeNAL"
                 width={800}
                 height={900}

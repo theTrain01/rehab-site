@@ -90,58 +90,71 @@ export default function AdminPagesPage() {
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-serif text-brand-900 mb-2">Страницы</h1>
-          <p className="text-graphite/70">Текстовые страницы сайта (политики, согласия и т.д.)</p>
+          <h1 className="text-xl sm:text-3xl font-serif text-brand-900 mb-1 sm:mb-2">Страницы</h1>
+          <p className="text-xs sm:text-base text-graphite/70">Текстовые страницы сайта</p>
         </div>
-        <Button onClick={openCreate}>
-          <Plus size={16} className="mr-2" /> Добавить страницу
+        <Button
+          onClick={openCreate}
+          className="h-9 px-3 text-xs sm:h-11 sm:px-6 sm:text-sm self-start sm:self-auto"
+        >
+          <Plus size={14} className="mr-1.5 sm:mr-2" /> Добавить
         </Button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-gray-400 flex items-center justify-center gap-2">
-            <Loader2 className="animate-spin" size={20} /> Загрузка...
+          <div className="p-8 sm:p-12 text-center text-gray-400 flex items-center justify-center gap-2 text-sm">
+            <Loader2 className="animate-spin" size={18} /> Загрузка...
           </div>
         ) : items.length === 0 ? (
-          <div className="p-12 text-center text-gray-400">Пока нет страниц.</div>
+          <div className="p-8 sm:p-12 text-center text-gray-400 text-sm">Пока нет страниц.</div>
         ) : (
           <div className="divide-y divide-gray-100">
             {items.map((p) => (
-              <div key={p.id} className="p-6 hover:bg-brand-milk transition-colors flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-500 flex items-center justify-center flex-shrink-0">
-                  <FileText size={20} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 flex-wrap mb-1">
-                    <span className="font-medium text-graphite">{p.title}</span>
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-                      p.published ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
-                    }`}>
-                      {p.published ? <Eye size={12} /> : <EyeOff size={12} />}
-                      {p.published ? "Опубликована" : "Черновик"}
-                    </span>
+              <div key={p.id} className="p-3.5 sm:p-6 hover:bg-brand-milk transition-colors">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-4">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-brand-50 text-brand-500 flex items-center justify-center flex-shrink-0">
+                    <FileText size={16} />
                   </div>
-                  <p className="text-sm text-gray-500 font-mono">/pages/{p.slug}</p>
-                  <a
-                    href={`/pages/${p.slug}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-brand-500 hover:underline inline-flex items-center gap-1 mt-1"
-                  >
-                    <ExternalLink size={12} /> Открыть на сайте
-                  </a>
-                </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => openEdit(p)} className="p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать">
-                    <Edit size={18} />
-                  </button>
-                  <button onClick={() => handleDelete(p.id)} disabled={deletingId === p.id}
-                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50" title="Удалить">
-                    {deletingId === p.id ? <Loader2 className="animate-spin" size={18} /> : <Trash2 size={18} />}
-                  </button>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap mb-1">
+                      <span className="font-medium text-graphite text-sm sm:text-base truncate">{p.title}</span>
+                      <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${
+                        p.published ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"
+                      }`}>
+                        {p.published ? <Eye size={10} /> : <EyeOff size={10} />}
+                        {p.published ? "Опубликована" : "Черновик"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] sm:text-sm text-gray-500 font-mono truncate">/pages/{p.slug}</p>
+                    <a
+                      href={`/pages/${p.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[10px] sm:text-xs text-brand-500 hover:underline inline-flex items-center gap-1 mt-1"
+                    >
+                      <ExternalLink size={10} /> Открыть на сайте
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0 self-end sm:self-start">
+                    <button
+                      onClick={() => openEdit(p)}
+                      className="p-1.5 sm:p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg"
+                      title="Редактировать"
+                    >
+                      <Edit size={14} />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      disabled={deletingId === p.id}
+                      className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                      title="Удалить"
+                    >
+                      {deletingId === p.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -149,54 +162,76 @@ export default function AdminPagesPage() {
         )}
       </div>
 
+      {/* Модалка — без закрытия по клику вне */}
       {(editing || isCreating) && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 overflow-y-auto" onClick={closeForm}>
-          <div className="bg-white rounded-2xl max-w-4xl w-full p-8 my-8 relative" onClick={(e) => e.stopPropagation()}>
-            <button onClick={closeForm} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-graphite">
-              <X size={20} />
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl sm:rounded-2xl max-w-full sm:max-w-4xl w-full p-4 sm:p-8 my-2 sm:my-8 relative">
+            <button
+              onClick={closeForm}
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 sm:p-2 text-gray-400 hover:text-graphite"
+            >
+              <X size={18} />
             </button>
 
-            <h2 className="text-2xl font-serif text-brand-900 mb-6">
+            <h2 className="text-lg sm:text-2xl font-serif text-brand-900 mb-4 sm:mb-6 pr-8">
               {editing ? "Редактировать страницу" : "Новая страница"}
             </h2>
 
-            <form onSubmit={handleSave} className="space-y-5">
-              <div className="grid md:grid-cols-2 gap-5">
-                <Input label="Название *" placeholder="Политика конфиденциальности" required value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })} />
-                <Input label="Slug *" placeholder="privacy" required value={formData.slug}
+            <form onSubmit={handleSave} className="space-y-4 sm:space-y-5">
+              <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+                <Input
+                  label="Название *"
+                  placeholder="Политика конфиденциальности"
+                  required
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                />
+                <Input
+                  label="Slug *"
+                  placeholder="privacy"
+                  required
+                  value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  disabled={!!editing} />
+                  disabled={!!editing}
+                />
               </div>
               {editing && (
-                <p className="text-xs text-gray-400 -mt-3">Slug нельзя изменить после создания (это URL страницы).</p>
+                <p className="text-[10px] sm:text-xs text-gray-400 -mt-2 sm:-mt-3">
+                  Slug нельзя изменить после создания (это URL страницы).
+                </p>
               )}
 
-              <Input label="Заголовок H1" placeholder="Оставьте пустым — будет использовано название" value={formData.h1}
-                onChange={(e) => setFormData({ ...formData, h1: e.target.value })} />
+              <Input
+                label="Заголовок H1"
+                placeholder="Оставьте пустым — будет использовано название"
+                value={formData.h1}
+                onChange={(e) => setFormData({ ...formData, h1: e.target.value })}
+              />
 
-                <div className="flex flex-col gap-1.5">
-                    <label className="text-sm font-medium text-graphite">
-                    Содержимое страницы
-                    </label>
-                    <RichTextEditor
-                    value={formData.content}
-                    onChange={(html) => setFormData({ ...formData, content: html })}
-                    />
-                    <p className="text-xs text-gray-400">
-                    Редактируйте как в Word: выделите текст и используйте кнопки на панели.
-                    </p>
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-graphite">Содержимое страницы</label>
+                <RichTextEditor
+                  value={formData.content}
+                  onChange={(html) => setFormData({ ...formData, content: html })}
+                />
+                <p className="text-[10px] sm:text-xs text-gray-400">
+                  Редактируйте как в Word: выделите текст и используйте кнопки на панели.
+                </p>
+              </div>
 
-              <div className="pt-4 border-t border-gray-100">
-                <h3 className="text-sm font-semibold text-graphite mb-3">SEO</h3>
-                <div className="space-y-4">
-                  <Input label="SEO Title" placeholder="Title для поисковиков" value={formData.seo_title}
-                    onChange={(e) => setFormData({ ...formData, seo_title: e.target.value })} />
+              <div className="pt-3 sm:pt-4 border-t border-gray-100">
+                <h3 className="text-sm font-semibold text-graphite mb-2 sm:mb-3">SEO</h3>
+                <div className="space-y-3 sm:space-y-4">
+                  <Input
+                    label="SEO Title"
+                    placeholder="Title для поисковиков"
+                    value={formData.seo_title}
+                    onChange={(e) => setFormData({ ...formData, seo_title: e.target.value })}
+                  />
                   <div className="flex flex-col gap-1.5">
                     <label className="text-sm font-medium text-graphite">SEO Description</label>
                     <textarea
-                      className="w-full p-4 rounded-lg border border-gray-200 bg-white text-graphite min-h-[60px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full p-3 sm:p-4 rounded-lg border border-gray-200 bg-white text-graphite text-sm min-h-[50px] sm:min-h-[60px] resize-y focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                       placeholder="Description (до 160 символов)"
                       value={formData.seo_description}
                       onChange={(e) => setFormData({ ...formData, seo_description: e.target.value })}
@@ -205,32 +240,53 @@ export default function AdminPagesPage() {
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5">
-                <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
-                  <input type="checkbox" className="w-4 h-4 text-brand-500 rounded border-gray-300"
+              <div className="grid sm:grid-cols-2 gap-3 sm:gap-5">
+                <label className="flex items-center gap-2.5 sm:gap-3 cursor-pointer p-2.5 sm:p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 text-brand-500 rounded border-gray-300"
                     checked={formData.published}
-                    onChange={(e) => setFormData({ ...formData, published: e.target.checked })} />
-                  <span className="text-sm font-medium text-graphite">Опубликована</span>
+                    onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                  />
+                  <span className="text-xs sm:text-sm font-medium text-graphite">Опубликована</span>
                 </label>
-                <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
-                  <input type="checkbox" className="w-4 h-4 text-brand-500 rounded border-gray-300"
+                <label className="flex items-center gap-2.5 sm:gap-3 cursor-pointer p-2.5 sm:p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 text-brand-500 rounded border-gray-300"
                     checked={formData.noindex}
-                    onChange={(e) => setFormData({ ...formData, noindex: e.target.checked })} />
-                  <span className="text-sm font-medium text-graphite">Закрыть от индексации</span>
+                    onChange={(e) => setFormData({ ...formData, noindex: e.target.checked })}
+                  />
+                  <span className="text-xs sm:text-sm font-medium text-graphite">Закрыть от индексации</span>
                 </label>
               </div>
 
               {error && (
                 <div className="flex items-center gap-2 text-red-500 text-sm bg-red-50 p-3 rounded-lg">
-                  <AlertCircle size={18} /><span>{error}</span>
+                  <AlertCircle size={16} /><span>{error}</span>
                 </div>
               )}
 
-              <div className="flex gap-3 pt-4">
-                <Button type="submit" disabled={saving} size="lg">
-                  {saving ? <><Loader2 className="animate-spin mr-2" size={20} /> Сохранение...</> : <><Save size={18} className="mr-2" /> Сохранить</>}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 pt-3 sm:pt-4">
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="h-8 px-3 text-xs sm:h-11 sm:px-6 sm:text-sm"
+                >
+                  {saving ? (
+                    <><Loader2 className="animate-spin mr-1" size={13} /> Сохранение</>
+                  ) : (
+                    <><Save size={13} className="mr-1" /> Сохранить</>
+                  )}
                 </Button>
-                <Button type="button" variant="outline" onClick={closeForm} size="lg">Отмена</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={closeForm}
+                  className="h-8 px-3 text-xs sm:h-11 sm:px-6 sm:text-sm"
+                >
+                  Отмена
+                </Button>
               </div>
             </form>
           </div>

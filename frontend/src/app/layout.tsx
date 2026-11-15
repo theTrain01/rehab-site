@@ -1,20 +1,35 @@
 import type { Metadata } from "next";
-import { Manrope, Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { FloatingElements } from "@/components/layout/FloatingElements";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { fetchSettings } from "@/lib/api-settings";
 import { fetchAllPages } from "@/lib/api-pages";
 import { SettingsProvider } from "@/lib/settings-context";
 import { PagesProvider } from "@/lib/pages-context";
 
-const manrope = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manrope" });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
+const nunito = localFont({
+  src: [
+    { path: "./fonts/nunito-sans-v19-cyrillic_latin-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/nunito-sans-v19-cyrillic_latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/nunito-sans-v19-cyrillic_latin-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-nunito",
+  display: "swap",
+});
+
+const lora = localFont({
+  src: [
+    { path: "./fonts/lora-v37-cyrillic_latin-regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/lora-v37-cyrillic_latin-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/lora-v37-cyrillic_latin-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/lora-v37-cyrillic_latin-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-lora",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -51,6 +66,7 @@ async function LayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <SettingsProvider settings={settings}>
       <PagesProvider pages={pages}>
+        <ScrollProgress />
         <Header settings={settings} />
         <main className="flex-grow pt-24 lg:pt-28 bg-white text-graphite">
           {children}
@@ -67,7 +83,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru" className={`${manrope.variable} ${cormorant.variable}`}>
+    <html lang="ru" className={`${nunito.variable} ${lora.variable}`}>
       <body className="font-sans flex flex-col min-h-screen bg-white text-graphite">
         <LayoutContent>{children}</LayoutContent>
       </body>
