@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { adminFetch } from "@/lib/admin-api";
-import { getImageUrl } from "@/lib/api-services";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ImageUploader } from "@/components/admin/ImageUploader";
@@ -11,7 +9,7 @@ import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import {
   Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, RefreshCw, ExternalLink,
 } from "lucide-react";
-
+import { useConfirm } from "@/lib/confirm-context";
 interface NewsPost {
   id: number;
   slug: string;
@@ -41,6 +39,7 @@ export default function AdminNewsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -86,13 +85,23 @@ export default function AdminNewsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить статью?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить статью?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/news/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert("Не удалось удалить"); }
-    finally { setDeletingId(null); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const slugify = (text: string) => {

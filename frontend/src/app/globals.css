@@ -352,3 +352,42 @@ a,
 .prose img {
   border-radius: 1rem;
 }
+
+/* Анимация для диалога подтверждения */
+@keyframes dialogIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-dialog-in {
+  animation: dialogIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-dialog-in { animation: none; }
+}
+
+/* Волнообразное свечение для фото — рождается из невидимости и растворяется */
+@keyframes glow-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.5;
+  }
+  80% {
+    opacity: 0.1;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+.animate-wave-1 {
+  animation: glow-wave 5s ease-in-out infinite;
+}
+.animate-wave-2 {
+  animation: glow-wave 5s ease-in-out infinite 2.5s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-wave-1, .animate-wave-2 { animation: none; opacity: 0; }
+}

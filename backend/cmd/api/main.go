@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v4"
@@ -36,14 +37,13 @@ func main() {
 		AllowOrigins: []string{
 			"http://localhost:3000",
 			"http://127.0.0.1:3000",
-			"http://192.168.0.105:3000", // мобилка по локальной сети
+			"http://192.168.0.105:3000",
 		},
 		AllowMethods:     []string{echo.GET, echo.POST, echo.PUT, echo.PATCH, echo.DELETE},
 		AllowCredentials: true,
 	}))
 
 	// --- Раздача загруженных файлов ---
-	// Это ОЧЕНЬ важно: без этой строки загруженные картинки не будут открываться.
 	e.Static("/uploads", cfg.UploadsDir)
 
 	// --- Хендлеры ---
@@ -62,9 +62,28 @@ func main() {
 	pageHandler := &handlers.PageHandler{DB: db}
 	newsHandler := &handlers.NewsHandler{DB: db}
 
+	// --- Rate limiter для заявок: 3 запроса в 10 минут с одного IP ---
+	leadsLimiter := middleware.RateLimiterWithConfig(middleware.RateLimiterConfig{
+		Store: middleware.NewRateLimiterMemoryStoreWithConfig(
+			middleware.RateLimiterMemoryStoreConfig{
+				Rate:      3,
+				Burst:     3,
+				ExpiresIn: 10 * time.Minute,
+			},
+		),
+		IdentifierExtractor: func(c echo.Context) (string, error) {
+			return c.RealIP(), nil
+		},
+		ErrorHandler: func(c echo.Context, err error) error {
+			return c.JSON(http.StatusTooManyRequests, map[string]string{
+				"error": "Слишком много заявок. Попробуйте через несколько минут.",
+			})
+		},
+	})
+
 	// --- Публичные роуты ---
 	e.GET("/health", h.Check)
-	e.POST("/api/leads", leadHandler.Create)
+	e.POST("/api/leads", leadHandler.Create, leadsLimiter)
 	e.POST("/api/auth/login", authHandler.Login)
 	e.GET("/api/reviews", reviewHandler.List)
 	e.POST("/api/reviews", reviewHandler.Create)
@@ -82,6 +101,7 @@ func main() {
 	e.GET("/api/pages", pageHandler.PublicList)
 	e.GET("/api/news", newsHandler.PublicList)
 	e.GET("/api/news/:slug", newsHandler.PublicGetBySlug)
+
 	// --- Защищённые роуты (только с токеном) ---
 	adminGroup := e.Group("/api/admin")
 	adminGroup.Use(handlers.AuthMiddleware(cfg))
@@ -105,20 +125,28 @@ func main() {
 	adminGroup.POST("/services", serviceHandler.Create)
 	adminGroup.PUT("/services/:id", serviceHandler.Update)
 	adminGroup.DELETE("/services/:id", serviceHandler.Delete)
+
+	// Программы
 	adminGroup.GET("/programs", programHandler.AdminList)
 	adminGroup.POST("/programs", programHandler.Create)
 	adminGroup.PUT("/programs/:id", programHandler.Update)
 	adminGroup.DELETE("/programs/:id", programHandler.Delete)
+
+	// Специалисты
 	adminGroup.GET("/specialists", specialistHandler.AdminList)
 	adminGroup.POST("/specialists", specialistHandler.Create)
 	adminGroup.PUT("/specialists/:id", specialistHandler.Update)
 	adminGroup.DELETE("/specialists/:id", specialistHandler.Delete)
+
 	// Загрузка файлов
 	adminGroup.POST("/upload", uploadHandler.Upload)
+
+	// Отзывы
 	adminGroup.GET("/reviews", reviewHandler.AdminList)
 	adminGroup.POST("/reviews", reviewHandler.AdminCreate)
 	adminGroup.PUT("/reviews/:id", reviewHandler.Update)
 	adminGroup.DELETE("/reviews/:id", reviewHandler.Delete)
+
 	// FAQ: категории
 	adminGroup.GET("/faq/categories", faqHandler.CategoriesList)
 	adminGroup.POST("/faq/categories", faqHandler.CategoryCreate)
@@ -130,6 +158,8 @@ func main() {
 	adminGroup.POST("/faq/items", faqHandler.ItemCreate)
 	adminGroup.PUT("/faq/items/:id", faqHandler.ItemUpdate)
 	adminGroup.DELETE("/faq/items/:id", faqHandler.ItemDelete)
+
+	// Настройки
 	adminGroup.GET("/settings", settingsHandler.PublicGet)
 	adminGroup.PUT("/settings", settingsHandler.Update)
 
@@ -145,9 +175,12 @@ func main() {
 	adminGroup.PUT("/gallery/items/:id", galleryHandler.ItemUpdate)
 	adminGroup.DELETE("/gallery/items/:id", galleryHandler.ItemDelete)
 
+	// Документы
 	adminGroup.POST("/documents", documentHandler.Create)
 	adminGroup.PUT("/documents/:id", documentHandler.Update)
 	adminGroup.DELETE("/documents/:id", documentHandler.Delete)
+
+	// Страницы
 	adminGroup.GET("/pages", pageHandler.AdminList)
 	adminGroup.GET("/pages/:id", pageHandler.AdminGet)
 	adminGroup.POST("/pages", pageHandler.Create)

@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { fetchSpecialistBySlug } from "@/lib/api-specialists";
 import { getImageUrl } from "@/lib/api-services";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeft, GraduationCap, Briefcase, Award } from "lucide-react";
+import { GraduationCap, Briefcase, Award } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { SpecialistPhoto } from "@/components/specialists/SpecialistPhoto";
+
+function hasRealPhoto(photo: string | undefined): boolean {
+  if (!photo) return false;
+  if (photo.includes("placeholder")) return false;
+  return true;
+}
 
 export async function generateMetadata({
   params,
@@ -37,7 +43,10 @@ export async function generateMetadata({
       description,
       url: `/specialists/${specialist.slug}`,
       type: "profile",
-      images: specialist.photo ? [{ url: getImageUrl(specialist.photo) }] : [],
+      // OG-картинка только если есть реальное фото (не плейсхолдер)
+      images: hasRealPhoto(specialist.photo)
+        ? [{ url: getImageUrl(specialist.photo) }]
+        : [],
     },
   };
 }
@@ -66,15 +75,8 @@ export default async function SpecialistPage({
 
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-20">
           <div className="lg:col-span-5">
-            <div className="aspect-[16/10] sm:aspect-square lg:aspect-[4/5] rounded-xl sm:rounded-2xl overflow-hidden bg-brand-milk lg:sticky lg:top-28">
-              <Image
-                src={getImageUrl(s.photo)}
-                alt={s.name}
-                width={400}
-                height={500}
-                className="w-full h-full object-cover"
-                priority
-              />
+            <div className="aspect-[16/10] sm:aspect-square lg:aspect-[4/5] rounded-xl sm:rounded-2xl overflow-hidden bg-brand-milk lg:sticky lg:top-28 relative">
+              <SpecialistPhoto photo={s.photo} name={s.name} size="lg" />
             </div>
           </div>
 

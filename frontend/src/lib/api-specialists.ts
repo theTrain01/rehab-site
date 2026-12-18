@@ -18,13 +18,13 @@ export interface Specialist {
 }
 
 export async function fetchSpecialists(): Promise<Specialist[]> {
-  const res = await fetch(`${API_URL}/api/specialists`, { next: { revalidate: 60 } });
+  const res = await fetch(`${API_URL}/api/specialists`, { cache: "no-store" });
   if (!res.ok) return [];
   return res.json();
 }
 
 export async function fetchSpecialistBySlug(slug: string): Promise<Specialist | null> {
-  const res = await fetch(`${API_URL}/api/specialists/${slug}`, { next: { revalidate: 60 } });
+  const res = await fetch(`${API_URL}/api/specialists/${slug}`, { cache: "no-store" });
   if (!res.ok) return null;
   return res.json();
 }

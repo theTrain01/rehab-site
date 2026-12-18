@@ -7,6 +7,7 @@ import { getImageUrl } from "@/lib/api-services";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { useConfirm } from "@/lib/confirm-context";
 import {
   Plus, Edit, Trash2, X, Loader2, Save, AlertCircle, FolderPlus,
 } from "lucide-react";
@@ -29,7 +30,9 @@ export default function AdminGalleryPage() {
   const [itemForm, setItemForm] = useState({ category_id: 0, image: "", alt: "", sort_order: 0 });
 
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -75,12 +78,24 @@ export default function AdminGalleryPage() {
   };
 
   const deleteCat = async (id: number) => {
-    if (!confirm("Удалить категорию? Все фото внутри тоже удалятся.")) return;
+    const ok = await confirmDialog({
+      title: "Удалить категорию?",
+      message: "Все фото внутри тоже удалятся. Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
+    setDeletingId(id);
     try {
       await adminFetch(`/api/admin/gallery/categories/${id}`, { method: "DELETE" });
       setCategories((prev) => prev.filter((x) => x.id !== id));
       setItems((prev) => prev.filter((x) => x.category_id !== id));
-    } catch { alert("Не удалось удалить"); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const openItemCreate = () => {
@@ -113,11 +128,23 @@ export default function AdminGalleryPage() {
   };
 
   const deleteItem = async (id: number) => {
-    if (!confirm("Удалить фото?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить фото?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
+    setDeletingId(id);
     try {
       await adminFetch(`/api/admin/gallery/items/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert("Не удалось удалить"); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const getCatTitle = (id: number) => categories.find((c) => c.id === id)?.title || "—";
@@ -205,11 +232,21 @@ export default function AdminGalleryPage() {
                     </button>
                     <button
                       onClick={() => deleteItem(item.id)}
-                      className="p-1 sm:p-1.5 bg-white/90 rounded-md sm:rounded-lg text-gray-600 hover:text-red-500 shadow"
+                      disabled={deletingId === item.id}
+                      className="p-1 sm:p-1.5 bg-white/90 rounded-md sm:rounded-lg text-gray-600 hover:text-red-500 shadow disabled:opacity-50"
                       title="Удалить"
                     >
-                      <Trash2 size={12} className="sm:hidden" />
-                      <Trash2 size={16} className="hidden sm:block" />
+                      {deletingId === item.id ? (
+                        <>
+                          <Loader2 className="animate-spin sm:hidden" size={12} />
+                          <Loader2 className="animate-spin hidden sm:block" size={16} />
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 size={12} className="sm:hidden" />
+                          <Trash2 size={16} className="hidden sm:block" />
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -248,9 +285,10 @@ export default function AdminGalleryPage() {
                     </button>
                     <button
                       onClick={() => deleteCat(c.id)}
-                      className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg"
+                      disabled={deletingId === c.id}
+                      className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50"
                     >
-                      <Trash2 size={14} />
+                      {deletingId === c.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                     </button>
                   </div>
                 </div>

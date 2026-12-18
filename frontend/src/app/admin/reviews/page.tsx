@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import {
   Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, Star,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Review {
   id: number;
@@ -32,6 +33,7 @@ export default function AdminReviewsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -80,7 +82,13 @@ export default function AdminReviewsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить отзыв?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить отзыв?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/reviews/${id}`, { method: "DELETE" });

@@ -91,6 +91,39 @@ export default function AdminSiteSettingsPage() {
         </section>
 
         <section className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-4 sm:p-8 space-y-4 sm:space-y-5">
+          <h2 className="text-base sm:text-xl font-serif text-brand-900 mb-1 sm:mb-4">Реквизиты организации</h2>
+          <p className="text-[10px] sm:text-xs text-gray-400 -mt-1 sm:-mt-3 sm:mb-2">
+            Отображаются в подвале сайта. Оставьте пустым, если не нужно показывать.
+          </p>
+          <Input
+            label="Юридическое название"
+            placeholder='ООО "Название"'
+            value={settings.legal_name}
+            onChange={(e) => update("legal_name", e.target.value)}
+          />
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+            <Input
+              label="ИНН"
+              placeholder="0000000000"
+              value={settings.inn}
+              onChange={(e) => update("inn", e.target.value)}
+            />
+            <Input
+              label="КПП"
+              placeholder="000000000"
+              value={settings.kpp}
+              onChange={(e) => update("kpp", e.target.value)}
+            />
+          </div>
+          <Input
+            label="Юридический адрес"
+            placeholder="Индекс, регион, город, улица, дом"
+            value={settings.legal_address}
+            onChange={(e) => update("legal_address", e.target.value)}
+          />
+        </section>
+
+        <section className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-4 sm:p-8 space-y-4 sm:space-y-5">
           <h2 className="text-base sm:text-xl font-serif text-brand-900 mb-1 sm:mb-4">Мессенджеры (необязательно)</h2>
           <p className="text-[10px] sm:text-xs text-gray-400 -mt-1 sm:-mt-3 sm:mb-2">
             Оставьте пустым, если не используется — не будет отображаться на сайте.

@@ -69,7 +69,7 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
           <div
             key={img.id}
             onClick={() => setIndex(i)}
-            className={`relative group cursor-pointer overflow-hidden rounded-lg sm:rounded-xl bg-gray-100 card-shadow card-shadow-hover hover:-translate-y-[2px] ${
+            className={`relative group cursor-pointer overflow-hidden rounded-lg sm:rounded-xl bg-gray-100 transition-all duration-300 hover:-translate-y-1 sm:hover:-translate-y-2 hover:shadow-lg ${
               i === 0 && filteredItems.length > 3 ? "sm:col-span-2 sm:row-span-2" : ""
             }`}
           >
@@ -78,11 +78,11 @@ export function GalleryClient({ categories }: { categories: GalleryCategoryWithI
               alt={img.alt || "Фото центра"}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.03]"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-500" />
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-300" />
             {img.alt && (
-              <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 text-white text-[10px] sm:text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-500 line-clamp-1">
+              <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 text-white text-[10px] sm:text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 line-clamp-1">
                 {img.alt}
               </div>
             )}

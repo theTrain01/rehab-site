@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import {
   Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, ExternalLink, FileText, Plus,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Page {
   id: number;
@@ -36,6 +37,7 @@ export default function AdminPagesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -79,13 +81,23 @@ export default function AdminPagesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить страницу?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить страницу?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/pages/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert("Не удалось удалить"); }
-    finally { setDeletingId(null); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { HeartHandshake, Users, Home, ShieldCheck } from "lucide-react";
 import { fetchGallery } from "@/lib/api-gallery";
+import { fetchSettings } from "@/lib/api-settings";
 import { getImageUrl } from "@/lib/api-services";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import type { Metadata } from "next";
@@ -40,7 +41,11 @@ const principles = [
 ];
 
 export default async function AboutPage() {
-  const categories = await fetchGallery();
+  const [categories, settings] = await Promise.all([
+    fetchGallery(),
+    fetchSettings(),
+  ]);
+
   const allPhotos = categories.flatMap((cat) =>
     cat.items.map((item) => ({
       id: item.id,
@@ -81,9 +86,6 @@ export default async function AboutPage() {
           <p className="text-base sm:text-xl md:text-2xl text-graphite/80 leading-relaxed italic">
             «Создавать пространство, в котором человек может пройти путь восстановления
             с уважением к его потребностям и с поддержкой на каждом этапе.»
-          </p>
-          <p className="text-xs sm:text-sm text-graphite/50 mt-4 sm:mt-6">
-            <em>(Текст миссии будет утверждён заказчиком)</em>
           </p>
         </div>
       </section>
@@ -190,22 +192,35 @@ export default async function AboutPage() {
             Юридическая информация
           </h2>
           <div className="space-y-2 sm:space-y-3 text-sm sm:text-base text-graphite/70">
-            <p>
-              <span className="font-medium text-graphite">Полное наименование:</span>{" "}
-              <em>[уточняется у заказчика]</em>
-            </p>
-            <p>
-              <span className="font-medium text-graphite">ИНН / ОГРН:</span>{" "}
-              <em>[уточняется у заказчика]</em>
-            </p>
-            <p>
-              <span className="font-medium text-graphite">Юридический адрес:</span>{" "}
-              <em>[уточняется у заказчика]</em>
-            </p>
-            <p>
-              <span className="font-medium text-graphite">Лицензии:</span>{" "}
-              <em>Информация будет опубликована после предоставления документов.</em>
-            </p>
+            {settings.legal_name && (
+              <p>
+                <span className="font-medium text-graphite">Полное наименование:</span>{" "}
+                {settings.legal_name}
+              </p>
+            )}
+            {(settings.inn || settings.kpp) && (
+              <p>
+                {settings.inn && (
+                  <>
+                    <span className="font-medium text-graphite">ИНН:</span>{" "}
+                    {settings.inn}
+                  </>
+                )}
+                {settings.inn && settings.kpp && " · "}
+                {settings.kpp && (
+                  <>
+                    <span className="font-medium text-graphite">КПП:</span>{" "}
+                    {settings.kpp}
+                  </>
+                )}
+              </p>
+            )}
+            {settings.legal_address && (
+              <p>
+                <span className="font-medium text-graphite">Юридический адрес:</span>{" "}
+                {settings.legal_address}
+              </p>
+            )}
           </div>
 
           <div className="mt-5 sm:mt-8">

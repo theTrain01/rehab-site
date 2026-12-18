@@ -11,6 +11,11 @@ export interface SiteSettings {
   work_hours: string;
   telegram: string;
   whatsapp: string;
+  // Реквизиты организации
+  legal_name: string;
+  inn: string;
+  kpp: string;
+  legal_address: string;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -25,12 +30,17 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   work_hours: "Пн-Вс: 08:00 - 20:00",
   telegram: "https://t.me/denal_rehab",
   whatsapp: "https://wa.me/79990000000",
+  // Реквизиты организации
+  legal_name: 'ООО "ДЕНАЛ" (МУЖЕСТВО)',
+  inn: "0600013890",
+  kpp: "060001001",
+  legal_address: "386001, Респ Ингушетия, г Магас, ул Б.Зязикова, д 9",
 };
 
 export async function fetchSettings(): Promise<SiteSettings> {
   try {
     const res = await fetch(`${API_URL}/api/settings`, {
-      cache: "no-store", // ← отключаем кэш полностью, всегда свежие данные
+      cache: "no-store",
     });
     if (!res.ok) return DEFAULT_SETTINGS;
     const data = await res.json();

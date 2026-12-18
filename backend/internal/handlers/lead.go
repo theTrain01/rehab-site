@@ -14,9 +14,10 @@ type LeadHandler struct {
 }
 
 type LeadRequest struct {
-	Name    string `json:"name"`
-	Phone   string `json:"phone"`
-	Comment string `json:"comment"`
+	Name     string `json:"name"`
+	Phone    string `json:"phone"`
+	Comment  string `json:"comment"`
+	Honeypot string `json:"honeypot"`
 }
 
 func (h *LeadHandler) Create(c echo.Context) error {
@@ -25,20 +26,82 @@ func (h *LeadHandler) Create(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Неверный формат данных"})
 	}
 
-	// Телефон обязателен всегда (иначе не сможем связаться)
-	if strings.TrimSpace(req.Phone) == "" {
+	// === Honeypot — если заполнено, это бот ===
+	if strings.TrimSpace(req.Honeypot) != "" {
+		// Притворяемся, что всё ок — бот не узнает, что его поймали
+		return c.JSON(http.StatusCreated, map[string]string{"message": "Заявка принята"})
+	}
+
+	// === Валидация телефона ===
+	phone := strings.TrimSpace(req.Phone)
+	if phone == "" {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Телефон обязателен"})
 	}
 
-	// Если имя не указано — это анонимная заявка
+	// Считаем только цифры
+	digits := strings.Map(func(r rune) rune {
+		if r >= '0' && r <= '9' {
+			return r
+		}
+		return -1
+	}, phone)
+
+	// Российский формат: 11 цифр, начинается на 7 или 8
+	isRussian := len(digits) == 11 && (digits[0] == '7' || digits[0] == '8')
+	// Международный: начинается с +, 10–15 цифр
+	isInternational := strings.HasPrefix(phone, "+") && len(digits) >= 10 && len(digits) <= 15
+
+	if !isRussian && !isInternational {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Введите корректный номер: +7 (999) 123-45-67 или 8 (999) 123-45-67",
+		})
+	}
+
+	// === Валидация имени ===
 	name := strings.TrimSpace(req.Name)
 	if name == "" {
 		name = "Аноним"
+	} else {
+		runeLen := len([]rune(name))
+		if runeLen < 2 {
+			return c.JSON(http.StatusBadRequest, map[string]string{
+				"error": "Имя слишком короткое",
+			})
+		}
+		if runeLen > 100 {
+			return c.JSON(http.StatusBadRequest, map[string]string{
+				"error": "Имя слишком длинное (максимум 100 символов)",
+			})
+		}
+		// Разрешено: буквы (кириллица/латиница), пробел, дефис, апостроф
+		validName := true
+		for _, r := range name {
+			isLetter := (r >= 'а' && r <= 'я') || (r >= 'А' && r <= 'Я') ||
+				r == 'ё' || r == 'Ё' ||
+				(r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') ||
+				r == ' ' || r == '-' || r == '\''
+			if !isLetter {
+				validName = false
+				break
+			}
+		}
+		if !validName {
+			return c.JSON(http.StatusBadRequest, map[string]string{
+				"error": "Имя может содержать только буквы, пробел и дефис",
+			})
+		}
+	}
+
+	// === Валидация комментария ===
+	if len([]rune(req.Comment)) > 2000 {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Комментарий слишком длинный (максимум 2000 символов)",
+		})
 	}
 
 	lead := models.Lead{
 		Name:    name,
-		Phone:   strings.TrimSpace(req.Phone),
+		Phone:   phone,
 		Comment: req.Comment,
 		Status:  "new",
 	}
@@ -70,7 +133,6 @@ func (h *LeadHandler) UpdateStatus(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Неверный формат данных"})
 	}
 
-	// Проверяем допустимые статусы
 	validStatuses := map[string]bool{"new": true, "in_progress": true, "closed": true}
 	if !validStatuses[payload.Status] {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Недопустимый статус"})

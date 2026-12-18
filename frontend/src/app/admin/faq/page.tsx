@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import {
   Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, FolderPlus,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Category { id: number; slug: string; title: string; sort_order: number; }
 interface Item { id: number; category_id: number; question: string; answer: string; sort_order: number; published: boolean; }
@@ -24,9 +25,11 @@ export default function AdminFaqPage() {
   const [itemEditing, setItemEditing] = useState<Item | null>(null);
   const [itemIsCreating, setItemIsCreating] = useState(false);
   const [itemForm, setItemForm] = useState({ category_id: 0, question: "", answer: "", sort_order: 0, published: true });
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -71,15 +74,26 @@ export default function AdminFaqPage() {
     finally { setSaving(false); }
   };
 
-  const deleteCat = async (id: number) => {
-    if (!confirm("Удалить категорию? Все вопросы внутри тоже удалятся.")) return;
+   const deleteCat = async (id: number) => {
+    const ok = await confirmDialog({
+      title: "Удалить категорию?",
+      message: "Все вопросы внутри тоже удалятся. Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
+    setDeletingId(id);
     try {
       await adminFetch(`/api/admin/faq/categories/${id}`, { method: "DELETE" });
       setCategories((prev) => prev.filter((x) => x.id !== id));
       setItems((prev) => prev.filter((x) => x.category_id !== id));
-    } catch { alert("Не удалось удалить"); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
-
   const openItemCreate = () => {
     setItemForm({ category_id: categories[0]?.id || 0, question: "", answer: "", sort_order: items.length, published: true });
     setItemEditing(null); setItemIsCreating(true); setError("");
@@ -110,11 +124,23 @@ export default function AdminFaqPage() {
   };
 
   const deleteItem = async (id: number) => {
-    if (!confirm("Удалить вопрос?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить вопрос?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
+    setDeletingId(id);
     try {
       await adminFetch(`/api/admin/faq/items/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert("Не удалось удалить"); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const getCatTitle = (id: number) => categories.find((c) => c.id === id)?.title || "—";
@@ -185,8 +211,13 @@ export default function AdminFaqPage() {
                         <button onClick={() => openItemEdit(i)} className="p-1.5 sm:p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать">
                           <Edit size={14} />
                         </button>
-                        <button onClick={() => deleteItem(i.id)} className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg" title="Удалить">
-                          <Trash2 size={14} />
+                        <button
+                          onClick={() => deleteItem(i.id)}
+                          disabled={deletingId === i.id}
+                          className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                          title="Удалить"
+                        >
+                          {deletingId === i.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                         </button>
                       </div>
                     </div>
@@ -220,8 +251,13 @@ export default function AdminFaqPage() {
                       <button onClick={() => openCatEdit(c)} className="p-1.5 sm:p-2 text-gray-400 hover:text-brand-500 hover:bg-brand-50 rounded-lg" title="Редактировать">
                         <Edit size={14} />
                       </button>
-                      <button onClick={() => deleteCat(c.id)} className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg" title="Удалить">
-                        <Trash2 size={14} />
+                      <button
+                        onClick={() => deleteCat(c.id)}
+                        disabled={deletingId === c.id}
+                        className="p-1.5 sm:p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                        title="Удалить"
+                      >
+                        {deletingId === c.id ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
                       </button>
                     </div>
                   </div>

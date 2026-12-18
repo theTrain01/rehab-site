@@ -7,6 +7,7 @@ import {
   Search, Trash2, X, Download, Loader2,
   Phone, User, Calendar, MessageSquare,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Lead {
   id: number;
@@ -36,7 +37,8 @@ export default function AdminLeadsPage() {
   const [search, setSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
-
+  const confirmDialog = useConfirm();
+  
   const loadLeads = async () => {
     try {
       const data = await adminFetch<Lead[]>("/api/admin/leads");
@@ -63,7 +65,14 @@ export default function AdminLeadsPage() {
   };
 
   const deleteLead = async (id: number) => {
-    if (!confirm("Удалить заявку? Это действие нельзя отменить.")) return;
+    const ok = await confirmDialog({
+      title: "Удалить заявку?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/leads/${id}`, { method: "DELETE" });
@@ -75,7 +84,7 @@ export default function AdminLeadsPage() {
       setDeletingId(null);
     }
   };
-
+  
   const exportCSV = () => {
     const headers = ["ID", "Имя", "Телефон", "Комментарий", "Статус", "Дата"];
     const rows = leads.map((l) => [

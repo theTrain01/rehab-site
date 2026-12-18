@@ -8,6 +8,7 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
   Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, RefreshCw,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Program {
   id: number;
@@ -39,6 +40,7 @@ export default function AdminProgramsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const confirmDialog = useConfirm();
 
   const loadPrograms = async () => {
     try {
@@ -77,7 +79,13 @@ export default function AdminProgramsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить программу?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить программу?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/programs/${id}`, { method: "DELETE" });

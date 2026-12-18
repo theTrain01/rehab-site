@@ -1,10 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
 import { fetchSpecialists } from "@/lib/api-specialists";
-import { getImageUrl } from "@/lib/api-services";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { SpecialistPhoto } from "@/components/specialists/SpecialistPhoto";
 
 export const metadata: Metadata = {
   title: "Наши специалисты",
@@ -43,14 +42,10 @@ export default async function SpecialistsPage() {
                 href={`/specialists/${s.slug}`}
                 className="group flex flex-col h-full"
               >
-                <div className="aspect-square sm:aspect-[4/5] rounded-xl sm:rounded-2xl overflow-hidden bg-brand-milk mb-2 sm:mb-4">
-                  <Image
-                    src={getImageUrl(s.photo)}
-                    alt={s.name}
-                    width={400}
-                    height={500}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                <div className="aspect-square sm:aspect-[4/5] rounded-xl sm:rounded-2xl overflow-hidden bg-brand-milk mb-2 sm:mb-4 relative">
+                  <div className="w-full h-full transition-transform duration-500 group-hover:scale-105">
+                    <SpecialistPhoto photo={s.photo} name={s.name} size="md" />
+                  </div>
                 </div>
                 <div className="flex flex-col flex-1">
                   <h3 className="text-xs sm:text-base lg:text-lg font-semibold text-graphite group-hover:text-brand-500 transition-colors mb-0.5 sm:mb-1 leading-tight">

@@ -6,6 +6,7 @@ import { fetchNewsBySlug } from "@/lib/api-news";
 import { getImageUrl } from "@/lib/api-services";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ArrowLeft } from "lucide-react";
+import { ShareButtons } from "@/components/news/ShareButtons";
 
 export async function generateMetadata({
   params,
@@ -102,7 +103,11 @@ export default async function NewsArticlePage({
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
 
-        <div className="mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-gray-100">
+        <div className="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-100">
+          <ShareButtons url={`/news/${post.slug}`} title={post.title} />
+        </div>
+
+        <div className="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-100">
           <Link
             href="/news"
             className="inline-flex items-center gap-2 text-sm text-brand-500 hover:text-brand-900 transition-colors"

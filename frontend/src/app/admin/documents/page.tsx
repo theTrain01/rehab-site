@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import {
   Plus, Edit, Trash2, X, Loader2, Save, AlertCircle, FileText, Upload,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -31,6 +32,7 @@ export default function AdminDocumentsPage() {
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
+  const confirmDialog = useConfirm();
 
   const load = async () => {
     try {
@@ -96,13 +98,23 @@ export default function AdminDocumentsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить документ?")) return;
+    const ok = await confirmDialog({
+      title: "Удалить документ?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
+
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/documents/${id}`, { method: "DELETE" });
       setItems((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert("Не удалось удалить"); }
-    finally { setDeletingId(null); }
+    } catch {
+      alert("Не удалось удалить");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (

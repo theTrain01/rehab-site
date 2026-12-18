@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { HeartHandshake, ShieldCheck, Home } from "lucide-react";
-
+import { AboutImage } from "@/components/about/AboutImage";
 const principles = [
   {
     icon: HeartHandshake,
@@ -27,17 +27,8 @@ export function AboutSection() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid sm:grid-cols-2 gap-6 sm:gap-6 lg:gap-20 items-center">
           {/* Фото — от планшета и выше */}
-          <div className="hidden sm:block relative">
-            <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-brand-milk">
-              <Image
-                src="/images/about.png"
-                alt="Территория центра реабилитации DeNAL"
-                width={800}
-                height={900}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-4 lg:-bottom-6 -right-4 lg:-right-6 w-20 sm:w-24 lg:w-48 h-20 sm:h-24 lg:h-48 bg-brand-50 rounded-2xl -z-10" />
+          <div className="hidden sm:block">
+            <AboutImage src="/images/about.png" alt="Территория центра реабилитации DeNAL" />
           </div>
 
           {/* Текст */}

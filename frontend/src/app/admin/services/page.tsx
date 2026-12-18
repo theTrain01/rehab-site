@@ -8,6 +8,7 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import {
   Plus, Edit, Trash2, X, Loader2, Eye, EyeOff, Save, AlertCircle, RefreshCw,
 } from "lucide-react";
+import { useConfirm } from "@/lib/confirm-context";
 
 interface Service {
   id: number;
@@ -38,6 +39,7 @@ export default function AdminServicesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const confirmDialog = useConfirm();
 
   const loadServices = async () => {
     try {
@@ -86,7 +88,13 @@ export default function AdminServicesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Удалить услугу? Это действие нельзя отменить.")) return;
+    const ok = await confirmDialog({
+      title: "Удалить услугу?",
+      message: "Это действие нельзя отменить.",
+      confirmText: "Удалить",
+      danger: true,
+    });
+    if (!ok) return;
     setDeletingId(id);
     try {
       await adminFetch(`/api/admin/services/${id}`, { method: "DELETE" });

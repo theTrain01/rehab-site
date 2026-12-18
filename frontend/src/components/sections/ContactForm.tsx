@@ -5,11 +5,35 @@ import Link from "next/link";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
-import { Check, Loader2, AlertCircle, UserX, Phone } from "lucide-react";
-import { useSettings } from "@/lib/settings-context";
+import { Check, Loader2, AlertCircle, UserX } from "lucide-react";
+import { siteConfig } from "@/lib/config";
 
+// ===== Утилиты валидации =====
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+function countDigits(str: string): number {
+  return (str.match(/\d/g) || []).length;
+}
+
+function validatePhone(phone: string): string | null {
+  if (!phone.trim()) return "Введите номер телефона";
+  const digits = countDigits(phone);
+  if (digits < 10) return "Слишком короткий номер (минимум 10 цифр)";
+  if (digits > 15) return "Слишком длинный номер (максимум 15 цифр)";
+  return null;
+}
+
+function validateName(name: string, isAnonymous: boolean): string | null {
+  if (isAnonymous) return null; // для анонимной заявки имя не нужно
+  const trimmed = name.trim();
+  if (!trimmed) return "Введите имя";
+  if (trimmed.length < 2) return "Слишком короткое имя";
+  if (trimmed.length > 100) return "Слишком длинное имя (максимум 100 символов)";
+  // Буквы (кириллица/латиница), пробел, дефис, апостроф
+  if (!/^[А-Яа-яЁёA-Za-z\s'\-]+$/.test(trimmed)) {
+    return "Имя может содержать только буквы, пробел и дефис";
+  }
+  return null;
+}
 
 export function ContactForm() {
   const [isLoading, setIsLoading] = useState(false);
@@ -22,21 +46,39 @@ export function ContactForm() {
     comment: "",
     consent: false,
   });
-  const settings = useSettings();
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    phone?: string;
+  }>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStatus("idle");
+    setErrorMessage("");
+
+    // Валидация
+    const nameError = validateName(formData.name, isAnonymous);
+    const phoneError = validatePhone(formData.phone);
+
+    if (nameError || phoneError) {
+      setFieldErrors({
+        name: nameError || undefined,
+        phone: phoneError || undefined,
+      });
+      return;
+    }
+
     if (!formData.consent) {
       setStatus("error");
       setErrorMessage("Необходимо согласие на обработку персональных данных");
       return;
     }
 
+    setFieldErrors({});
     setIsLoading(true);
-    setStatus("idle");
 
     try {
-      const res = await fetch(`${API_URL}/api/leads`, {
+      const res = await fetch("http://localhost:8080/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -63,77 +105,50 @@ export function ContactForm() {
   };
 
   return (
-    <section id="contact-form" className="py-8 sm:py-14 lg:py-20 bg-brand-milk">
+    <section id="contact-form" className="py-20 bg-brand-milk">
       <div className="container mx-auto px-4 md:px-6">
         <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="grid lg:grid-cols-5">
-            {/* Левая часть: текст — только на десктопе */}
-            <div className="hidden lg:flex lg:col-span-2 bg-brand-900 text-white p-8 lg:p-12 flex-col justify-between">
+          <div className="grid md:grid-cols-5">
+            
+            {/* Левая часть: текст */}
+            <div className="md:col-span-2 bg-brand-900 text-white p-8 md:p-12 flex flex-col justify-between">
               <div>
-                <h2 className="text-3xl lg:text-4xl font-serif mb-4">
-                  Свяжитесь с нами
-                </h2>
+                <h2 className="text-3xl md:text-4xl font-serif mb-4">Свяжитесь с нами</h2>
                 <p className="text-brand-50/80 leading-relaxed mb-8">
-                  Если у вас остались вопросы или вы хотите узнать больше о работе
-                  центра, оставьте заявку. Представитель DeNAL свяжется с вами
-                  по указанному номеру.
+                  Если у вас остались вопросы или вы хотите узнать больше о работе центра, оставьте заявку. Представитель DeNAL свяжется с вами по указанному номеру.
                 </p>
                 <div className="flex items-start gap-3 p-4 bg-white/5 rounded-lg border border-white/10">
                   <UserX size={20} className="text-brand-300 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-brand-50/80">
-                    Если вы не готовы указывать имя — отметьте галочку «Оставить
-                    заявку анонимно». Мы всё равно сможем связаться с вами по
-                    телефону.
+                    Если вы не готовы указывать имя — отметьте галочку «Оставить заявку анонимно». Мы всё равно сможем связаться с вами по телефону.
                   </p>
                 </div>
               </div>
               <div className="space-y-2 mt-8">
                 <p className="text-sm text-brand-50/60">Или свяжитесь напрямую:</p>
-                <a
-                  href={settings.phone_href}
-                  className="block text-xl font-bold hover:text-brand-300 transition-colors"
-                >
-                  {settings.phone}
+                <a href={siteConfig.phoneHref} className="block text-xl font-bold hover:text-brand-300 transition-colors">
+                  {siteConfig.phone}
                 </a>
               </div>
             </div>
 
             {/* Правая часть: форма */}
-            <div className="lg:col-span-3 p-5 sm:p-8 lg:p-12">
+            <div className="md:col-span-3 p-8 md:p-12">
               {status === "success" ? (
-                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12 animate-fade-up">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-2 sm:mb-4">
-                    <Check size={28} className="sm:hidden" />
-                    <Check size={32} className="hidden sm:block" />
+                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12 animate-success-pop">
+                  <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
+                    <Check size={32} />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-serif text-brand-900">
-                    Заявка отправлена!
-                  </h3>
-                  <p className="text-sm sm:text-base text-gray-500">
-                    Мы свяжемся с вами в ближайшее время.
-                  </p>
-                  <Button
-                    variant="outline"
-                    onClick={() => setStatus("idle")}
-                    className="mt-4 sm:mt-6"
-                    size="sm"
-                  >
-                    Отправить ещё одну
+                  <h3 className="text-2xl font-serif text-brand-900">Заявка отправлена!</h3>
+                  <p className="text-gray-500">Мы свяжемся с вами в ближайшее время.</p>
+                  <Button variant="outline" onClick={() => setStatus("idle")} className="mt-6">
+                    Отправить еще одну
                   </Button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5">
-                  {/* Заголовок для мобилки (т.к. левый блок скрыт) */}
-                  <div className="lg:hidden mb-1">
-                    <h2 className="text-xl sm:text-2xl font-serif text-brand-900 mb-1">
-                      Свяжитесь с нами
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-500">
-                      Оставьте заявку — мы перезвоним.
-                    </p>
-                  </div>
-
-                  <label className="flex items-center gap-2.5 cursor-pointer p-2.5 sm:p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  {/* Чекбокс "Анонимно" */}
+                  <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg border border-gray-200 hover:bg-brand-milk transition-colors">
                     <input
                       type="checkbox"
                       className="w-4 h-4 text-brand-500 rounded border-gray-300 focus:ring-brand-500"
@@ -142,35 +157,43 @@ export function ContactForm() {
                         setIsAnonymous(e.target.checked);
                         if (e.target.checked) {
                           setFormData({ ...formData, name: "" });
+                          setFieldErrors((prev) => ({ ...prev, name: undefined }));
                         }
                       }}
                     />
-                    <span className="text-xs sm:text-sm font-medium text-graphite">
+                    <span className="text-sm font-medium text-graphite">
                       Оставить заявку анонимно
                     </span>
                   </label>
 
-                  <div className="grid sm:grid-cols-2 gap-3 sm:gap-5">
+                  <div className="grid md:grid-cols-2 gap-5">
                     {!isAnonymous && (
                       <Input
                         label="Ваше имя"
                         placeholder="Иван Иванов"
                         value={formData.name}
-                        onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
-                        }
+                        error={fieldErrors.name}
+                        onChange={(e) => {
+                          setFormData({ ...formData, name: e.target.value });
+                          if (fieldErrors.name) {
+                            setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                          }
+                        }}
                       />
                     )}
                     <Input
                       label="Номер телефона *"
                       type="tel"
                       placeholder="+7 (999) 000-00-00"
-                      required
                       value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
-                      className={isAnonymous ? "sm:col-span-2" : ""}
+                      error={fieldErrors.phone}
+                      onChange={(e) => {
+                        setFormData({ ...formData, phone: e.target.value });
+                        if (fieldErrors.phone) {
+                          setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                        }
+                      }}
+                      className={isAnonymous ? "md:col-span-2" : ""}
                     />
                   </div>
 
@@ -178,72 +201,36 @@ export function ContactForm() {
                     label="Ваш вопрос (необязательно)"
                     placeholder="Опишите вашу ситуацию или задайте вопрос..."
                     value={formData.comment}
-                    onChange={(e) =>
-                      setFormData({ ...formData, comment: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                   />
 
-                  <div className="flex items-start gap-2 sm:gap-3">
+                  <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
                       id="consent"
-                      className="mt-0.5 sm:mt-1 w-4 h-4 text-brand-500 rounded border-gray-300 focus:ring-brand-500 flex-shrink-0"
+                      className="mt-1 w-4 h-4 text-brand-500 rounded border-gray-300 focus:ring-brand-500"
                       checked={formData.consent}
-                      onChange={(e) =>
-                        setFormData({ ...formData, consent: e.target.checked })
-                      }
+                      onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
                     />
-                    <label
-                      htmlFor="consent"
-                      className="text-xs sm:text-sm text-gray-500 leading-tight"
-                    >
-                      Я согласен с{" "}
-                      <Link href="/privacy" className="text-brand-500 hover:underline">
-                        политикой конфиденциальности
-                      </Link>{" "}
-                      и даю{" "}
-                      <Link href="/consent" className="text-brand-500 hover:underline">
-                        согласие на обработку персональных данных
-                      </Link>
-                      .
+                    <label htmlFor="consent" className="text-sm text-gray-500 leading-tight">
+                      Я согласен с <Link href="/privacy" className="text-brand-500 hover:underline">политикой конфиденциальности</Link> и даю <Link href="/consent" className="text-brand-500 hover:underline">согласие на обработку персональных данных</Link>.
                     </label>
                   </div>
 
                   {status === "error" && (
-                    <div className="flex items-center gap-2 text-red-500 text-xs sm:text-sm bg-red-50 p-2.5 sm:p-3 rounded-lg">
-                      <AlertCircle size={16} className="flex-shrink-0" />
+                    <div className="flex items-center gap-2 text-red-500 text-sm bg-red-50 p-3 rounded-lg">
+                      <AlertCircle size={18} />
                       <span>{errorMessage}</span>
                     </div>
                   )}
 
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full !h-11 sm:!h-12 text-sm sm:text-base"
-                    disabled={isLoading}
-                  >
+                  <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
                     {isLoading ? (
-                      <>
-                        <Loader2 className="animate-spin mr-2" size={18} /> Отправка...
-                      </>
+                      <><Loader2 className="animate-spin mr-2" size={20} /> Отправка...</>
                     ) : (
                       "Отправить заявку"
                     )}
                   </Button>
-
-                  {/* Телефон для мобилки — под кнопкой */}
-                  <div className="lg:hidden text-center pt-2">
-                    <p className="text-xs text-gray-400 mb-1">
-                      Или позвоните напрямую:
-                    </p>
-                    <a
-                      href={settings.phone_href}
-                      className="inline-flex items-center gap-1.5 text-base font-bold text-brand-900 hover:text-brand-500 transition-colors"
-                    >
-                      <Phone size={16} />
-                      {settings.phone}
-                    </a>
-                  </div>
                 </form>
               )}
             </div>

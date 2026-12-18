@@ -1,10 +1,9 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { fetchSpecialists } from "@/lib/api-specialists";
-import { getImageUrl } from "@/lib/api-services";
 import { ArrowRight } from "lucide-react";
 import { StaggerItem } from "@/components/ui/StaggerItem";
+import { SpecialistPhoto } from "@/components/specialists/SpecialistPhoto";
 
 export async function SpecialistsSection() {
   const specialists = await fetchSpecialists();
@@ -45,13 +44,9 @@ export async function SpecialistsSection() {
             <StaggerItem key={s.id} delay={i * 100}>
               <Link href={`/specialists/${s.slug}`} className="group flex flex-col h-full">
                 <div className="aspect-square sm:aspect-[4/5] rounded-xl sm:rounded-2xl overflow-hidden bg-brand-milk mb-2 sm:mb-4 relative">
-                  <Image
-                    src={getImageUrl(s.photo)}
-                    alt={s.name}
-                    width={400}
-                    height={500}
-                    className="w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
-                  />
+                  <div className="w-full h-full transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]">
+                    <SpecialistPhoto photo={s.photo} name={s.name} size="md" />
+                  </div>
                   <div className="hidden sm:flex absolute inset-0 bg-gradient-to-t from-brand-900/90 via-brand-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex-col justify-end p-4">
                     {s.bio && (
                       <p className="text-white text-xs leading-relaxed mb-2 line-clamp-3 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
